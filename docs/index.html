@@ -13,6 +13,12 @@
       user-select: none; -webkit-user-select: none;
     }
     #canvas-wrap { position: fixed; inset: 0; z-index: 1; }
+    #err-banner {
+      display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 99; max-width: 90vw; padding: 14px 18px; border-radius: 12px;
+      background: rgba(127, 29, 29, 0.94); border: 1px solid #f87171; color: #fecaca;
+      font-size: 13px; line-height: 1.5;
+    }
     .hud-top {
       position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
       display: flex; justify-content: space-between; align-items: flex-start;
@@ -170,6 +176,7 @@
 <body>
   <div id="canvas-wrap"></div>
   <div id="labels-layer"></div>
+  <div id="err-banner"></div>
 
   <div class="hud-top">
     <div class="glass-card">
@@ -235,6 +242,16 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script>
   (function () {
+    function showErr(msg) {
+      const b = document.getElementById("err-banner");
+      if (b) { b.style.display = "block"; b.textContent = "3D 场景加载异常：" + msg; }
+    }
+    window.addEventListener("error", function (e) { showErr(e.message || "脚本错误"); });
+    if (typeof THREE === "undefined") {
+      showErr("未能加载 Three.js 3D 引擎，请检查网络后刷新页面。");
+      return;
+    }
+
     const FALLBACK_STATE = {
       symbol: "XAU/USD",
       market_open: true,
@@ -272,20 +289,20 @@
     let activeTab = "trade";
     let drawerFocusRole = null;
 
-    // ====== REAL CYBERSECURITY & GITHUB MONITOR STATE (Noah's Engine) ======
     const securityReport = {
-      overall: "OK", // OK | WARN | ERR
+      overall: "OK",
       repoSlug: null,
       checkedAtMyt: "-",
       ghRuns: [],
-      ghStatus: "CHECKING", // OK | RUNNING | ERR | UNKNOWN
+      ghStatus: "CHECKING",
       ghSummary: "正在连接 GitHub API 检测云端工作流...",
-      priceFreshStatus: "OK", // OK | WARN | CLOSED
+      priceFreshStatus: "OK",
       priceFreshSummary: "等待核验价格更新时间...",
       priceAgeMin: null,
       pipelineStatus: "OK",
       pipelineSummary: "等待核验 AI 模型与链路延迟...",
       tgSummary: "等待核验推送通道...",
+      secStatus: "OK",
       secSummary: "HTTPS 加密与零明文密钥检测中..."
     };
 
@@ -294,8 +311,8 @@
       const pathParts = (window.location.pathname || "").split("/").filter(Boolean);
       if (host.endsWith(".github.io")) {
         const owner = host.replace(".github.io", "");
-        const repo = pathParts[0] || `${owner}.github.io`;
-        return `${owner}/${repo}`;
+        const repo = pathParts[0] || (owner + ".github.io");
+        return owner + "/" + repo;
       }
       return null;
     }
@@ -308,7 +325,7 @@
 
     function isWeekdayGoldOpenNow() {
       const myt = new Date(Date.now() + 8 * 3600 * 1000);
-      const wd = myt.getUTCDay(); // 0 Sun .. 6 Sat
+      const wd = myt.getUTCDay();
       const hr = myt.getUTCHours();
       if (wd === 6 && hr >= 5) return false;
       if (wd === 0) return false;
@@ -320,7 +337,6 @@
       securityReport.checkedAtMyt = fmtMytDate(new Date());
       securityReport.repoSlug = detectGithubRepo();
 
-      // 1. Check Price Freshness
       const latest = officeState.latest || {};
       const lastTs = Number(latest.ts || officeState.last_bar_ts || 0);
       const marketOpen = isWeekdayGoldOpenNow() && officeState.market_open !== false;
@@ -332,7 +348,7 @@
         securityReport.priceAgeMin = ageMin;
         if (!marketOpen) {
           securityReport.priceFreshStatus = "CLOSED";
-          securityReport.priceFreshSummary = `周末黄金休市中，价格锁定在周五收盘价（${officeState.last_updated_myt || "-"}），周一 08:02 MYT 自动恢复同步。`;
+          securityReport.priceFreshSummary = `周末黄金休市中，价格锁定在收盘价（${officeState.last_updated_myt || "-"}），周一 08:02 MYT 自动恢复同步。`;
         } else if (ageMin <= 95) {
           securityReport.priceFreshStatus = "OK";
           securityReport.priceFreshSummary = `价格同步正常：距离上次云端刷新仅 ${ageMin} 分钟（最新价 ${Number(officeState.price || 0).toFixed(2)}）。`;
@@ -342,16 +358,15 @@
         }
       }
 
-      // 2. Check AI & Telegram Pipeline
       const lat = Number(latest.latency_ms || 0);
       securityReport.pipelineStatus = lat > 45000 ? "WARN" : "OK";
       securityReport.pipelineSummary = `视觉模型 ${latest.model_used || "-"} · 响应耗时 ${lat ? (lat / 1000).toFixed(1) + "s" : "-"} · 会议累计 #${latest.meeting_id || 0}`;
+
       const tg = latest.telegram || {};
       if (tg.photo_ok && tg.text_ok) securityReport.tgSummary = "最近一次图文推送成功送达老板 Telegram ✅";
       else if (tg.skipped_quiet_mode) securityReport.tgSummary = "安静模式保护中（本轮观望未打扰手机，推送通道待命）";
       else securityReport.tgSummary = "等待下次有效开单信号触发推送";
 
-      // 3. Check HTTPS & No Secret Leakage
       const rawStr = JSON.stringify(officeState);
       const leaked = /AIza[0-9A-Za-z_-]{20,}|\d{8,10}:AA[0-9A-Za-z_-]{25,}/.test(rawStr);
       const isHttps = window.location.protocol === "https:" || window.location.hostname === "localhost";
@@ -360,7 +375,6 @@
         ? "高危警报：检测到状态文件中疑似存在明文密钥，请立即检查仓库！"
         : (isHttps ? "HTTPS 传输加密正常 · 公开 JSON 零密钥泄露 · GitHub Secrets 隔离完好" : "当前为本地预览环境；部署到 GitHub Pages 后自动启用 HTTPS");
 
-      // 4. Query Real GitHub Actions API (Public Repo)
       if (securityReport.repoSlug) {
         try {
           const resp = await fetch(`https://api.github.com/repos/${securityReport.repoSlug}/actions/runs?per_page=4`, {
@@ -407,7 +421,6 @@
         securityReport.ghSummary = "通过 GitHub Pages 网址打开后，Noah 会自动直连监测你的 GitHub Actions 任务日志。";
       }
 
-      // Compute Overall Grade
       if (securityReport.ghStatus === "ERR" || securityReport.secStatus === "ERR") securityReport.overall = "ERR";
       else if (securityReport.priceFreshStatus === "WARN" || securityReport.ghStatus === "WARN" || securityReport.pipelineStatus === "WARN") securityReport.overall = "WARN";
       else securityReport.overall = "OK";
@@ -438,48 +451,18 @@
       }
     }
 
-    let screenChartMesh = null;
-    function updateHUD(st) {
-      const latest = st.latest || {};
-      const dot = document.getElementById("live-dot");
-      dot.className = "live-dot" + (st.market_open === false ? " closed" : "");
-      const mStatus = st.market_open === false ? "休市复盘模式" : "24h 云端自动值守";
-      document.getElementById("sub-status").textContent =
-        `${mStatus} · 会议 #${latest.meeting_id || 0} · 更新 ${st.last_updated_myt || "-"}`;
-      document.getElementById("hud-price").textContent = st.price ? Number(st.price).toFixed(2) : "--.--";
-
-      const vEl = document.getElementById("hud-verdict");
-      const act = (latest.action || "WAIT").toUpperCase();
-      const dec = (latest.decision || "WATCH").toUpperCase();
-      if (dec === "APPROVED" && act === "BUY") {
-        vEl.className = "verdict-pill pill-buy"; vEl.textContent = "🟢 BUY 做多建议";
-      } else if (dec === "APPROVED" && act === "SELL") {
-        vEl.className = "verdict-pill pill-sell"; vEl.textContent = "🔴 SELL 做空建议";
-      } else if (dec === "VETOED") {
-        vEl.className = "verdict-pill pill-veto"; vEl.textContent = `🟡 ${act} (风控拦截)`;
-      } else {
-        vEl.className = "verdict-pill pill-wait"; vEl.textContent = "⚪ WAIT 静默观望";
-      }
-      refreshTotemTexture(st);
-      refreshTickerBanner(st);
-    }
-
-    async function fetchOfficeState() {
-      try {
-        const res = await fetch("data/office_state.json?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        officeState = await res.json();
-        updateHUD(officeState);
-        loadWhiteboardChart(officeState.chart_url || "charts/latest.png");
-      } catch (e) {
-        updateHUD(officeState);
-      }
-      runSecurityAudit();
-    }
-
     // ==================== THREE.JS SCENE SETUP (30 x 22 LUXURY HQ) ====================
     const wrap = document.getElementById("canvas-wrap");
     const scene = new THREE.Scene();
+
+    // Safe helper (never uses Object.assign on read-only Mesh.position)
+    function put(obj, x, y, z, shadow, parent) {
+      obj.position.set(x, y, z);
+      if (shadow) obj.castShadow = true;
+      (parent || scene).add(obj);
+      return obj;
+    }
+
     const klHour = (new Date().getUTCHours() + 8) % 24;
     const isNight = klHour >= 19 || klHour < 6;
     const isGolden = (klHour >= 6 && klHour < 9) || (klHour >= 17 && klHour < 19);
@@ -542,7 +525,7 @@
     addLight(0xfde68a, 0.95, 16, 9.6, 3.9, 5.4);
     addLight(0xfed7aa, 0.9, 14, -12.2, 3.6, 4.8);
 
-    // Procedural Materials
+    // Procedural Textures
     function makeWoodTex() {
       const c = document.createElement("canvas"); c.width = 512; c.height = 512;
       const ctx = c.getContext("2d");
@@ -593,40 +576,34 @@
     const marbleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2 });
 
     // Base Slab & Zoned Floors (30 x 22)
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(30.6, 0.45, 22.6), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.65 }));
-    slab.position.set(0, -0.24, 0); slab.receiveShadow = true; scene.add(slab);
-    const goldEdge = new THREE.Mesh(new THREE.BoxGeometry(30.66, 0.06, 22.66), brassMat);
-    goldEdge.position.set(0, -0.02, 0); scene.add(goldEdge);
+    const slab = put(new THREE.Mesh(new THREE.BoxGeometry(30.6, 0.45, 22.6), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.65 })), 0, -0.24, 0);
+    slab.receiveShadow = true;
+    put(new THREE.Mesh(new THREE.BoxGeometry(30.66, 0.06, 22.66), brassMat), 0, -0.02, 0);
 
-    const woodFloor = new THREE.Mesh(new THREE.PlaneGeometry(30, 22), new THREE.MeshStandardMaterial({ map: makeWoodTex(), roughness: 0.42 }));
-    woodFloor.rotation.x = -Math.PI / 2; woodFloor.receiveShadow = true; scene.add(woodFloor);
+    const woodFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(30, 22), new THREE.MeshStandardMaterial({ map: makeWoodTex(), roughness: 0.42 })), 0, 0, 0);
+    woodFloor.rotation.x = -Math.PI / 2; woodFloor.receiveShadow = true;
 
-    // SOC Tech Floor (Top-Left)
-    const socFloor = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 8.4), new THREE.MeshStandardMaterial({ map: makeSocFloorTex(), roughness: 0.35 }));
-    socFloor.rotation.x = -Math.PI / 2; socFloor.position.set(-10.0, 0.01, -6.6); socFloor.receiveShadow = true; scene.add(socFloor);
+    const socFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(9.6, 8.4), new THREE.MeshStandardMaterial({ map: makeSocFloorTex(), roughness: 0.35 })), -10.0, 0.01, -6.6);
+    socFloor.rotation.x = -Math.PI / 2; socFloor.receiveShadow = true;
 
-    // Conference Carpet (Top-Right)
-    const confFloor = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 9.6), new THREE.MeshStandardMaterial({ map: makeCarpetTex("#1e293b"), roughness: 0.9 }));
-    confFloor.rotation.x = -Math.PI / 2; confFloor.position.set(9.1, 0.01, -6.0); confFloor.receiveShadow = true; scene.add(confFloor);
+    const confFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(11.4, 9.6), new THREE.MeshStandardMaterial({ map: makeCarpetTex("#1e293b"), roughness: 0.9 })), 9.1, 0.01, -6.0);
+    confFloor.rotation.x = -Math.PI / 2; confFloor.receiveShadow = true;
 
-    // Pantry Marble Floor (Bottom-Left)
-    const pantryFloor = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 10.0), new THREE.MeshStandardMaterial({ map: makeMarbleTex(), roughness: 0.26 }));
-    pantryFloor.rotation.x = -Math.PI / 2; pantryFloor.position.set(-12.2, 0.01, 5.2); pantryFloor.receiveShadow = true; scene.add(pantryFloor);
+    const pantryFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(5.2, 10.0), new THREE.MeshStandardMaterial({ map: makeMarbleTex(), roughness: 0.26 })), -12.2, 0.01, 5.2);
+    pantryFloor.rotation.x = -Math.PI / 2; pantryFloor.receiveShadow = true;
 
-    // Boss Executive Carpet (Bottom-Right)
-    const bossFloor = new THREE.Mesh(new THREE.PlaneGeometry(10.2, 9.0), new THREE.MeshStandardMaterial({ map: makeCarpetTex("#2b2623"), roughness: 0.88 }));
-    bossFloor.rotation.x = -Math.PI / 2; bossFloor.position.set(9.5, 0.01, 5.6); bossFloor.receiveShadow = true; scene.add(bossFloor);
+    const bossFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(10.2, 9.0), new THREE.MeshStandardMaterial({ map: makeCarpetTex("#2b2623"), roughness: 0.88 })), 9.5, 0.01, 5.6);
+    bossFloor.rotation.x = -Math.PI / 2; bossFloor.receiveShadow = true;
 
-    // Outer Walls & Panoramic Glass Curtain Walls
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.5, 22.0), wallMat);
-    leftWall.position.set(-14.9, 2.25, 0); leftWall.receiveShadow = true; scene.add(leftWall);
+    // Outer Walls & Panoramic Windows
+    const leftWall = put(new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.5, 22.0), wallMat), -14.9, 2.25, 0);
+    leftWall.receiveShadow = true;
 
-    // Luxury Wood Slats + Company Logo on Left Trading Wall
     const slatMat = new THREE.MeshStandardMaterial({ color: 0x6e4726, roughness: 0.55 });
     for (let z = -1.6; z <= 9.6; z += 0.34) {
-      const s = new THREE.Mesh(new THREE.BoxGeometry(0.08, 3.9, 0.12), slatMat);
-      s.position.set(-14.72, 2.15, z); scene.add(s);
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 3.9, 0.12), slatMat), -14.72, 2.15, z);
     }
+
     const logoCan = document.createElement("canvas"); logoCan.width = 512; logoCan.height = 128;
     const lCtx = logoCan.getContext("2d");
     lCtx.fillStyle = "#0b1220"; lCtx.fillRect(0, 0, 512, 128);
@@ -635,35 +612,31 @@
     lCtx.fillText("GOLD AI CAPITAL", 256, 58);
     lCtx.fillStyle = "#cbd5e1"; lCtx.font = "600 17px sans-serif";
     lCtx.fillText("FLAGSHIP QUANT · VISION · CYBERSEC HQ", 256, 96);
-    const logoBoard = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(logoCan) }));
-    logoBoard.rotation.y = Math.PI / 2; logoBoard.position.set(-14.65, 2.95, 3.8); scene.add(logoBoard);
+    const logoBoard = put(new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(logoCan) })), -14.65, 2.95, 3.8);
+    logoBoard.rotation.y = Math.PI / 2;
 
-    // Back Wall Panels (behind SOC & Conference) + Center Panoramic Window
-    const socBackWall = new THREE.Mesh(new THREE.BoxGeometry(9.8, 4.5, 0.3), new THREE.MeshStandardMaterial({ color: 0x111a2c, roughness: 0.65 }));
-    socBackWall.position.set(-10.0, 2.25, -10.9); scene.add(socBackWall);
-    const confBackWall = new THREE.Mesh(new THREE.BoxGeometry(11.6, 4.5, 0.3), new THREE.MeshStandardMaterial({ color: 0x172033, roughness: 0.65 }));
-    confBackWall.position.set(9.1, 2.25, -10.9); scene.add(confBackWall);
+    put(new THREE.Mesh(new THREE.BoxGeometry(9.8, 4.5, 0.3), new THREE.MeshStandardMaterial({ color: 0x111a2c, roughness: 0.65 })), -10.0, 2.25, -10.9);
+    put(new THREE.Mesh(new THREE.BoxGeometry(11.6, 4.5, 0.3), new THREE.MeshStandardMaterial({ color: 0x172033, roughness: 0.65 })), 9.1, 2.25, -10.9);
 
-    const centerWin = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 4.3), glassMat);
-    centerWin.position.set(-0.9, 2.2, -10.85); scene.add(centerWin);
+    put(new THREE.Mesh(new THREE.PlaneGeometry(8.5, 4.3), glassMat), -0.9, 2.2, -10.85);
     for (let x = -5.1; x <= 3.4; x += 2.12) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 4.5, 0.14), mullionMat); m.position.set(x, 2.25, -10.85); scene.add(m);
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.1, 4.5, 0.14), mullionMat), x, 2.25, -10.85);
     }
-    const rightWin = new THREE.Mesh(new THREE.PlaneGeometry(21.8, 4.3), glassMat);
-    rightWin.rotation.y = -Math.PI / 2; rightWin.position.set(14.88, 2.2, 0); scene.add(rightWin);
+    const rightWin = put(new THREE.Mesh(new THREE.PlaneGeometry(21.8, 4.3), glassMat), 14.88, 2.2, 0);
+    rightWin.rotation.y = -Math.PI / 2;
     for (let z = -10.8; z <= 10.8; z += 2.7) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.5, 0.1), mullionMat); m.position.set(14.88, 2.25, z); scene.add(m);
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.5, 0.1), mullionMat), 14.88, 2.25, z);
     }
-    scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(30.0, 0.24, 0.24), mullionMat), { position: new THREE.Vector3(0, 4.42, -10.85) }));
-    scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 22.0), mullionMat), { position: new THREE.Vector3(14.88, 4.42, 0) }));
+    put(new THREE.Mesh(new THREE.BoxGeometry(30.0, 0.24, 0.24), mullionMat), 0, 4.42, -10.85);
+    put(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 22.0), mullionMat), 14.88, 4.42, 0);
 
-    // Overhead Suspended Linear LED Fixtures (Luxury Modern Office Feel)
+    // Overhead Linear LED Fixtures
     function addLedFixture(x, z, len, rotY, col) {
       const g = new THREE.Group();
       g.add(new THREE.Mesh(new THREE.BoxGeometry(len, 0.08, 0.12), darkMetal));
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(len - 0.1, 0.03, 0.08), new THREE.MeshBasicMaterial({ color: col || 0xe0f2fe }));
-      strip.position.y = -0.04; g.add(strip);
-      g.position.set(x, 4.25, z); g.rotation.y = rotY || 0; scene.add(g);
+      put(new THREE.Mesh(new THREE.BoxGeometry(len - 0.1, 0.03, 0.08), new THREE.MeshBasicMaterial({ color: col || 0xe0f2fe })), 0, -0.04, 0, false, g);
+      g.rotation.y = rotY || 0;
+      put(g, x, 4.25, z);
     }
     addLedFixture(-4.6, 2.4, 7.2, 0, 0xe0f2fe);
     addLedFixture(-4.6, 6.4, 7.2, 0, 0xe0f2fe);
@@ -671,13 +644,11 @@
     addLedFixture(-9.8, -5.6, 5.2, 0, 0x67e8f9);
     addLedFixture(9.6, 5.2, 4.8, 0, 0xfde68a);
 
-    // Overhead Live XAU/USD Glowing Ticker Banner in Atrium
+    // Overhead Live XAU/USD Glowing Ticker Banner
     const tickerCan = document.createElement("canvas"); tickerCan.width = 768; tickerCan.height = 96;
     const tickerTex = new THREE.CanvasTexture(tickerCan);
-    const tickerBar = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.62, 0.14), darkMetal);
-    tickerBar.position.set(-0.9, 3.85, -10.55); scene.add(tickerBar);
-    const tickerFace = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 0.52), new THREE.MeshBasicMaterial({ map: tickerTex }));
-    tickerFace.position.set(-0.9, 3.85, -10.47); scene.add(tickerFace);
+    put(new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.62, 0.14), darkMetal), -0.9, 3.85, -10.55);
+    put(new THREE.Mesh(new THREE.PlaneGeometry(7.6, 0.52), new THREE.MeshBasicMaterial({ map: tickerTex })), -0.9, 3.85, -10.47);
 
     function refreshTickerBanner(st) {
       const ctx = tickerCan.getContext("2d");
@@ -691,7 +662,6 @@
       ctx.font = "bold 26px sans-serif"; ctx.fillText(`AI SIGNAL: ${act} (${dec})`, 340, 58);
       tickerTex.needsUpdate = true;
     }
-    refreshTickerBanner(officeState);
 
     // 3D City Skyline Backdrop
     function makeBldgTex(lit) {
@@ -707,39 +677,29 @@
     for (let i = 0; i < 28; i++) {
       const ang = -Math.PI * 0.7 + (i / 27) * Math.PI * 1.25;
       const dist = 28 + (i % 4) * 6, h = 14 + ((i * 7) % 24), w = 3.0 + (i % 3) * 1.2;
-      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshBasicMaterial({ map: i % 2 ? bt1 : bt2 }));
-      b.position.set(Math.sin(ang) * dist + 4, h / 2 - 7, -Math.cos(ang) * dist - 5); scene.add(b);
+      put(new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshBasicMaterial({ map: i % 2 ? bt1 : bt2 })), Math.sin(ang) * dist + 4, h / 2 - 7, -Math.cos(ang) * dist - 5);
     }
 
     const addGlass = (w, h, x, y, z, ry, mat) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-      m.position.set(x, y, z); m.rotation.y = ry; scene.add(m);
+      const m = put(new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat), x, y, z);
+      m.rotation.y = ry;
     };
 
     // ==================== ZONE 1: SOC CYBERSECURITY CENTER (Top-Left) ====================
-    // Glass walls with open doorway at x = -7.6 .. -5.6 on z = -2.4
     addGlass(7.2, 4.1, -11.2, 2.05, -2.4, 0, glassMat);
     addGlass(7.2, 0.55, -11.2, 1.45, -2.39, 0, frostedMat);
     addGlass(8.4, 4.1, -5.2, 2.05, -6.6, Math.PI / 2, glassMat);
     addGlass(8.4, 0.55, -5.19, 1.45, -6.6, Math.PI / 2, frostedMat);
-    [-14.8, -11.2, -7.6, -5.2].forEach(x => {
-      scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.2, 0.08), mullionMat), { position: new THREE.Vector3(x, 2.1, -2.4) }));
-    });
-    [-10.8, -6.6, -2.4].forEach(z => {
-      scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.2, 0.08), mullionMat), { position: new THREE.Vector3(-5.2, 2.1, z) }));
-    });
-    scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.1, 0.1), mullionMat), { position: new THREE.Vector3(-10.0, 4.15, -2.4) }));
-    scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 8.4), mullionMat), { position: new THREE.Vector3(-5.2, 4.15, -6.6) }));
+    [-14.8, -11.2, -7.6, -5.2].forEach(x => put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.2, 0.08), mullionMat), x, 2.1, -2.4));
+    [-10.8, -6.6, -2.4].forEach(z => put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.2, 0.08), mullionMat), -5.2, 2.1, z));
+    put(new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.1, 0.1), mullionMat), -10.0, 4.15, -2.4);
+    put(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 8.4), mullionMat), -5.2, 4.15, -6.6);
 
-    // Giant Live SOC Cybersecurity & GitHub Monitor Wall
-    const socFrame = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.65, 0.12), darkMetal);
-    socFrame.position.set(-9.6, 2.38, -10.72); scene.add(socFrame);
+    put(new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.65, 0.12), darkMetal), -9.6, 2.38, -10.72);
     const socCan = document.createElement("canvas"); socCan.width = 720; socCan.height = 340;
     const socTex = new THREE.CanvasTexture(socCan);
-    const socWallMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.36, 2.42), new THREE.MeshBasicMaterial({ map: socTex }));
-    socWallMesh.position.set(-9.6, 2.38, -10.65);
+    const socWallMesh = put(new THREE.Mesh(new THREE.PlaneGeometry(5.36, 2.42), new THREE.MeshBasicMaterial({ map: socTex })), -9.6, 2.38, -10.65);
     socWallMesh.userData = { clickable: "soc" };
-    scene.add(socWallMesh);
 
     function refreshSocWallCanvas() {
       const ctx = socCan.getContext("2d");
@@ -767,24 +727,19 @@
     }
     refreshSocWallCanvas();
 
-    // Dual Server Racks + Animated LEDs
     const rackLeds = [];
     [-8.8, -6.4].forEach((rz, rIdx) => {
-      const rk = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.5, 1.05), new THREE.MeshStandardMaterial({ color: 0x0b1120, roughness: 0.35, metalness: 0.7 }));
-      rk.position.set(-14.2, 1.25, rz); rk.castShadow = true; scene.add(rk);
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.5, 1.05), new THREE.MeshStandardMaterial({ color: 0x0b1120, roughness: 0.35, metalness: 0.7 })), -14.2, 1.25, rz, true);
       for (let i = 0; i < 8; i++) {
-        const led = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.045, 0.1), new THREE.MeshBasicMaterial({ color: (i + rIdx) % 2 ? 0x10b981 : 0x22d3ee }));
-        led.position.set(-13.76, 0.55 + i * 0.23, rz - 0.24 + (i % 3) * 0.22);
-        scene.add(led); rackLeds.push(led);
+        const led = put(new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.045, 0.1), new THREE.MeshBasicMaterial({ color: (i + rIdx) % 2 ? 0x10b981 : 0x22d3ee })), -13.76, 0.55 + i * 0.23, rz - 0.24 + (i % 3) * 0.22);
+        rackLeds.push(led);
       }
     });
 
-    // Holographic Spinning Security Shield Pedestal
-    const holoBase = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.62, 0.42, 20), darkMetal);
-    holoBase.position.set(-13.4, 0.21, -3.7); scene.add(holoBase);
+    put(new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.62, 0.42, 20), darkMetal), -13.4, 0.21, -3.7);
     const holoRingMat = new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true, transparent: true, opacity: 0.72 });
-    const holoShield = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 1), holoRingMat);
-    holoShield.position.set(-13.4, 1.25, -3.7); holoShield.userData = { clickable: "soc" }; scene.add(holoShield);
+    const holoShield = put(new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 1), holoRingMat), -13.4, 1.25, -3.7);
+    holoShield.userData = { clickable: "soc" };
 
     // ==================== ZONE 2: GLASS CONFERENCE WAR ROOM (Top-Right) ====================
     addGlass(11.4, 4.1, 9.1, 2.05, -1.2, 0, glassMat);
@@ -792,18 +747,12 @@
     addGlass(6.6, 4.1, 3.4, 2.05, -7.5, Math.PI / 2, glassMat);
     addGlass(6.6, 0.58, 3.41, 1.45, -7.5, Math.PI / 2, frostedMat);
     addGlass(1.0, 4.1, 3.4, 2.05, -1.7, Math.PI / 2, glassMat);
-    [3.4, 7.2, 11.0, 14.8].forEach(x => {
-      scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.2, 0.08), mullionMat), { position: new THREE.Vector3(x, 2.1, -1.2) }));
-    });
-    [-10.8, -7.4, -4.2, -2.2].forEach(z => {
-      scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.2, 0.08), mullionMat), { position: new THREE.Vector3(3.4, 2.1, z) }));
-    });
-    scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.1, 0.1), mullionMat), { position: new THREE.Vector3(9.1, 4.15, -1.2) }));
-    scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 9.6), mullionMat), { position: new THREE.Vector3(3.4, 4.15, -6.0) }));
+    [3.4, 7.2, 11.0, 14.8].forEach(x => put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.2, 0.08), mullionMat), x, 2.1, -1.2));
+    [-10.8, -7.4, -4.2, -2.2].forEach(z => put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.2, 0.08), mullionMat), 3.4, 2.1, z));
+    put(new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.1, 0.1), mullionMat), 9.1, 4.15, -1.2);
+    put(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 9.6), mullionMat), 3.4, 4.15, -6.0);
 
-    // Conference Giant Live Chart Screen
-    const sFrame = new THREE.Mesh(new THREE.BoxGeometry(6.0, 3.05, 0.12), darkMetal);
-    sFrame.position.set(9.2, 2.45, -10.72); scene.add(sFrame);
+    put(new THREE.Mesh(new THREE.BoxGeometry(6.0, 3.05, 0.12), darkMetal), 9.2, 2.45, -10.72);
     const wbCan = document.createElement("canvas"); wbCan.width = 640; wbCan.height = 340;
     const wbCtx = wbCan.getContext("2d");
     wbCtx.fillStyle = "#080d1a"; wbCtx.fillRect(0, 0, 640, 340);
@@ -812,37 +761,34 @@
       const y = 225 - Math.sin(i * 0.25) * 45 - i * 1.4;
       wbCtx.fillStyle = i % 3 ? "#10b981" : "#ef4444"; wbCtx.fillRect(30 + i * 16, y, 8, 26);
     }
-    screenChartMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.76, 2.82), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(wbCan) }));
-    screenChartMesh.position.set(9.2, 2.45, -10.65); screenChartMesh.userData = { clickable: "whiteboard" }; scene.add(screenChartMesh);
+    const screenChartMesh = put(new THREE.Mesh(new THREE.PlaneGeometry(5.76, 2.82), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(wbCan) })), 9.2, 2.45, -10.65);
+    screenChartMesh.userData = { clickable: "whiteboard" };
 
     const texLoader = new THREE.TextureLoader();
     function loadWhiteboardChart(url) {
       texLoader.load(url, tex => { tex.minFilter = THREE.LinearFilter; screenChartMesh.material.map = tex; screenChartMesh.material.needsUpdate = true; }, undefined, () => {});
     }
 
-    // Executive Conference Table (Seats 6 + 1 Standing Presenter)
-    const confTbl = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.12, 2.2), walnutMat);
-    confTbl.position.set(9.4, 0.78, -5.8); confTbl.castShadow = true; confTbl.receiveShadow = true; scene.add(confTbl);
-    [-1.9, 1.9].forEach(dx => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.26, 0.76, 14), brassMat);
-      leg.position.set(9.4 + dx, 0.38, -5.8); scene.add(leg);
-    });
+    const confTbl = put(new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.12, 2.2), walnutMat), 9.4, 0.78, -5.8, true);
+    confTbl.receiveShadow = true;
+    [-1.9, 1.9].forEach(dx => put(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.26, 0.76, 14), brassMat), 9.4 + dx, 0.38, -5.8));
 
     function buildChair(x, z, rotY, col) {
       const g = new THREE.Group();
       const sMat = new THREE.MeshStandardMaterial({ color: col || 0x1e293b, roughness: 0.72 });
-      g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.06, 12), darkMetal), { position: new THREE.Vector3(0, 0.04, 0) }));
-      g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 8), darkMetal), { position: new THREE.Vector3(0, 0.26, 0) }));
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.09, 0.52), sMat); seat.position.y = 0.48; seat.castShadow = true; g.add(seat);
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.64, 0.08), sMat); back.position.set(0, 0.82, -0.23); back.castShadow = true; g.add(back);
-      g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
+      put(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.06, 12), darkMetal), 0, 0.04, 0, false, g);
+      put(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 8), darkMetal), 0, 0.26, 0, false, g);
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.09, 0.52), sMat), 0, 0.48, 0, true, g);
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.64, 0.08), sMat), 0, 0.82, -0.23, true, g);
+      g.rotation.y = rotY;
+      put(g, x, 0, z);
     }
     [7.4, 9.4, 11.4].forEach(cx => {
       buildChair(cx, -4.3, Math.PI, 0x334155);
       buildChair(cx, -7.3, 0, 0x334155);
     });
 
-    // ==================== WORKSTATIONS (LIVE SCREENS) ====================
+    // ==================== WORKSTATIONS ====================
     const liveScreens = [];
     function makeAnimatedScreen(mode) {
       const c = document.createElement("canvas"); c.width = 256; c.height = 144;
@@ -899,72 +845,66 @@
 
     function buildWorkstation(x, z, mode, accent, darkDesk) {
       const g = new THREE.Group();
-      const top = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 1.18), darkDesk ? darkMetal : walnutMat);
-      top.position.y = 0.76; top.castShadow = true; top.receiveShadow = true; g.add(top);
+      const top = put(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 1.18), darkDesk ? darkMetal : walnutMat), 0, 0.76, 0, true, g);
+      top.receiveShadow = true;
       [-1.2, 1.2].forEach(lx => [-0.48, 0.48].forEach(lz => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.74, 0.07), darkMetal);
-        leg.position.set(lx, 0.37, lz); g.add(leg);
+        put(new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.74, 0.07), darkMetal), lx, 0.37, lz, false, g);
       }));
       [-1, 1].forEach(side => {
         const mg = new THREE.Group();
         mg.add(new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.56, 0.05), darkMetal));
-        const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.5), new THREE.MeshBasicMaterial({ map: makeAnimatedScreen(mode) }));
-        scr.position.z = 0.028; mg.add(scr);
-        const st = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.08), darkMetal); st.position.set(0, -0.34, -0.02); mg.add(st);
-        mg.position.set(side * 0.52, 1.18, -0.26); mg.rotation.y = -side * 0.16; g.add(mg);
+        put(new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.5), new THREE.MeshBasicMaterial({ map: makeAnimatedScreen(mode) })), 0, 0, 0.028, false, mg);
+        put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.08), darkMetal), 0, -0.34, -0.02, false, mg);
+        mg.rotation.y = -side * 0.16;
+        put(mg, side * 0.52, 1.18, -0.26, false, g);
       });
-      g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.03, 0.2), darkMetal), { position: new THREE.Vector3(0, 0.82, 0.16) }));
-      g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.11, 10), new THREE.MeshStandardMaterial({ color: accent })), { position: new THREE.Vector3(0.92, 0.85, 0.2) }));
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.03, 0.2), darkMetal), 0, 0.82, 0.16, false, g);
+      put(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.11, 10), new THREE.MeshStandardMaterial({ color: accent })), 0.92, 0.85, 0.2, false, g);
       buildChair(x, z + 0.84, Math.PI, darkDesk ? 0x0f172a : 0x1e293b);
-      g.position.set(x, 0, z); scene.add(g);
+      put(g, x, 0, z);
     }
 
-    // SOC Workstations (Noah + Elena)
     buildWorkstation(-11.4, -5.6, "soc", 0x22d3ee, true);
     buildWorkstation(-7.8, -5.6, "quant", 0xa78bfa, true);
-    // Trading Floor Workstations (Alex, Maya, Victor, Chloe)
     buildWorkstation(-7.4, 2.4, "chart", 0x38bdf8, false);
     buildWorkstation(-1.8, 2.4, "news", 0xf43f5e, false);
     buildWorkstation(-7.4, 6.4, "strategy", 0xfbbf24, false);
     buildWorkstation(-1.8, 6.4, "risk", 0x10b981, false);
-    // Boss Assistant / Execution Workstation (Lucas)
     buildWorkstation(6.2, 2.6, "risk", 0xf59e0b, false);
 
-    // ==================== ZONE 5: BOSS EXECUTIVE SUITE & VIP LOUNGE (Bottom-Right) ====================
-    // Boss's Grand Marble & Gold Executive Desk
+    // ==================== ZONE 5: BOSS EXECUTIVE SUITE & VIP LOUNGE ====================
     const bossDesk = new THREE.Group();
-    const bTop = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 1.45), walnutMat); bTop.position.y = 0.82; bTop.castShadow = true; bossDesk.add(bTop);
-    const bFront = new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.78, 0.12), marbleMat); bFront.position.set(0, 0.4, 0.66); bossDesk.add(bFront);
-    const bTrim = new THREE.Mesh(new THREE.BoxGeometry(3.18, 0.06, 0.14), brassMat); bTrim.position.set(0, 0.74, 0.66); bossDesk.add(bTrim);
-    // Gold Bullion Trophy on Boss Desk
-    const bar1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.16), brassMat); bar1.position.set(0.95, 0.94, 0.15); bar1.rotation.y = 0.25; bossDesk.add(bar1);
-    const bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.11, 0.14), brassMat); bar2.position.set(1.02, 1.05, 0.14); bar2.rotation.y = -0.15; bossDesk.add(bar2);
-    // Curved Ultrawide Monitor on Boss Desk
-    const bMon = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.56, 0.06), darkMetal); bMon.position.set(-0.2, 1.24, -0.2); bossDesk.add(bMon);
-    const bScr = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.49), new THREE.MeshBasicMaterial({ map: makeAnimatedScreen("chart") }));
-    bScr.position.set(-0.2, 1.24, -0.165); bossDesk.add(bScr);
-    bossDesk.position.set(11.6, 0, 4.4); bossDesk.rotation.y = -0.35; scene.add(bossDesk);
+    put(new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 1.45), walnutMat), 0, 0.82, 0, true, bossDesk);
+    put(new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.78, 0.12), marbleMat), 0, 0.4, 0.66, false, bossDesk);
+    put(new THREE.Mesh(new THREE.BoxGeometry(3.18, 0.06, 0.14), brassMat), 0, 0.74, 0.66, false, bossDesk);
+    const bar1 = put(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.16), brassMat), 0.95, 0.94, 0.15, false, bossDesk);
+    bar1.rotation.y = 0.25;
+    const bar2 = put(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.11, 0.14), brassMat), 1.02, 1.05, 0.14, false, bossDesk);
+    bar2.rotation.y = -0.15;
+    put(new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.56, 0.06), darkMetal), -0.2, 1.24, -0.2, false, bossDesk);
+    put(new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.49), new THREE.MeshBasicMaterial({ map: makeAnimatedScreen("chart") })), -0.2, 1.24, -0.165, false, bossDesk);
+    bossDesk.rotation.y = -0.35;
+    put(bossDesk, 11.6, 0, 4.4);
     buildChair(12.2, 3.15, -0.35, 0x7c2d12);
 
-    // VIP Leather Lounge (Bottom-Right Corner)
     const leatherMat = new THREE.MeshStandardMaterial({ color: 0x7c4a27, roughness: 0.65 });
     [9.4, 12.2].forEach((sx, idx) => {
       const ch = new THREE.Group();
-      ch.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 0.95), leatherMat), { position: new THREE.Vector3(0, 0.26, 0), castShadow: true }));
-      ch.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.56, 0.22), leatherMat), { position: new THREE.Vector3(0, 0.68, 0.36) }));
-      ch.position.set(sx, 0, 8.6); ch.rotation.y = idx === 0 ? 0.35 : -0.35; scene.add(ch);
+      put(new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 0.95), leatherMat), 0, 0.26, 0, true, ch);
+      put(new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.56, 0.22), leatherMat), 0, 0.68, 0.36, false, ch);
+      ch.rotation.y = idx === 0 ? 0.35 : -0.35;
+      put(ch, sx, 0, 8.6);
     });
-    const vipTbl = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.06, 24), marbleMat);
-    vipTbl.position.set(10.8, 0.46, 7.4); scene.add(vipTbl);
-    scene.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.26, 0.44, 12), brassMat), { position: new THREE.Vector3(10.8, 0.22, 7.4) }));
+    put(new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.06, 24), marbleMat), 10.8, 0.46, 7.4);
+    put(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.26, 0.44, 12), brassMat), 10.8, 0.22, 7.4);
 
-    // Live XAU/USD Gold Monolith Totem (Lobby/VIP)
-    const totemBody = new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.45, 0.2), darkMetal);
-    totemBody.position.set(5.4, 1.23, 7.6); totemBody.rotation.y = -0.45; scene.add(totemBody);
+    // Live XAU/USD Gold Monolith Totem
+    const totemBody = put(new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.45, 0.2), darkMetal), 5.4, 1.23, 7.6);
+    totemBody.rotation.y = -0.45;
     const totemCan = document.createElement("canvas"); totemCan.width = 256; totemCan.height = 420;
     const totemTex = new THREE.CanvasTexture(totemCan);
-    const totemScr = new THREE.Mesh(new THREE.PlaneGeometry(1.28, 2.12), new THREE.MeshBasicMaterial({ map: totemTex }));
-    totemScr.position.set(5.32, 1.28, 7.69); totemScr.rotation.y = -0.45; totemScr.userData = { clickable: "whiteboard" }; scene.add(totemScr);
+    const totemScr = put(new THREE.Mesh(new THREE.PlaneGeometry(1.28, 2.12), new THREE.MeshBasicMaterial({ map: totemTex })), 5.32, 1.28, 7.69);
+    totemScr.rotation.y = -0.45; totemScr.userData = { clickable: "whiteboard" };
 
     function refreshTotemTexture(st) {
       const ctx = totemCan.getContext("2d");
@@ -981,45 +921,80 @@
       ctx.fillStyle = "#94a3b8"; ctx.font = "13px sans-serif"; ctx.fillText("点击屏幕查看完整报告", 128, 354);
       totemTex.needsUpdate = true;
     }
-    refreshTotemTexture(officeState);
 
-    // ==================== ZONE 6: PANORAMIC COFFEE BAR & LOUNGE (Bottom-Left) ====================
+    // ==================== ZONE 6: COFFEE BAR & LOUNGE ====================
     const cabMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65 });
-    scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.92, 4.8), cabMat), { position: new THREE.Vector3(-14.1, 0.46, 3.8), castShadow: true }));
-    scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.08, 4.9), marbleMat), { position: new THREE.Vector3(-14.1, 0.96, 3.8) }));
-    scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.6, 0.66), new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.8, roughness: 0.25 })), { position: new THREE.Vector3(-14.1, 1.3, 3.5) }));
-    scene.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.11, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc })), { position: new THREE.Vector3(-13.82, 1.06, 3.5) }));
-    // Fridge
-    scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.2, 1.05), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.72 })), { position: new THREE.Vector3(-14.1, 1.1, 7.2), castShadow: true }));
-    // Lounge Sofa & Round Cafe Table
+    put(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.92, 4.8), cabMat), -14.1, 0.46, 3.8, true);
+    put(new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.08, 4.9), marbleMat), -14.1, 0.96, 3.8);
+    put(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.6, 0.66), new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.8, roughness: 0.25 })), -14.1, 1.3, 3.5);
+    put(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.11, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc })), -13.82, 1.06, 3.5);
+    put(new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.2, 1.05), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.72 })), -14.1, 1.1, 7.2, true);
+
     const sofaMat = new THREE.MeshStandardMaterial({ color: 0x3b4d63, roughness: 0.85 });
-    scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.42, 0.92), sofaMat), { position: new THREE.Vector3(-11.4, 0.26, 8.8), castShadow: true }));
-    scene.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.56, 0.22), sofaMat), { position: new THREE.Vector3(-11.4, 0.68, 9.16) }));
-    scene.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.06, 20), walnutMat), { position: new THREE.Vector3(-11.4, 0.5, 7.3) }));
-    scene.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.2, 0.48, 12), darkMetal), { position: new THREE.Vector3(-11.4, 0.24, 7.3) }));
+    put(new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.42, 0.92), sofaMat), -11.4, 0.26, 8.8, true);
+    put(new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.56, 0.22), sofaMat), -11.4, 0.68, 9.16);
+    put(new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.06, 20), walnutMat), -11.4, 0.5, 7.3);
+    put(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.2, 0.48, 12), darkMetal), -11.4, 0.24, 7.3);
 
     const steamPuffs = [];
     for (let i = 0; i < 6; i++) {
-      const p = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 }));
-      p.position.set(-13.82 + (Math.random() - 0.5) * 0.06, 1.16 + i * 0.12, 3.5);
-      p.userData = { phase: i * 1.1 }; scene.add(p); steamPuffs.push(p);
+      const p = put(new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 })), -13.82 + (Math.random() - 0.5) * 0.06, 1.16 + i * 0.12, 3.5);
+      p.userData = { phase: i * 1.1 };
+      steamPuffs.push(p);
     }
 
-    // Lush Indoor Plants
     function buildPlant(x, z, sc) {
       const g = new THREE.Group();
-      g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.52, 12), marbleMat), { position: new THREE.Vector3(0, 0.26, 0) }));
-      g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.95, 8), new THREE.MeshStandardMaterial({ color: 0x5c4033 })), { position: new THREE.Vector3(0, 0.78, 0) }));
+      put(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.52, 12), marbleMat), 0, 0.26, 0, false, g);
+      put(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.95, 8), new THREE.MeshStandardMaterial({ color: 0x5c4033 })), 0, 0.78, 0, false, g);
       const lm = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.7 });
       for (let i = 0; i < 7; i++) {
         const a = (i / 7) * Math.PI * 2;
-        const lf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), lm);
-        lf.position.set(Math.cos(a) * 0.24, 1.2 + (i % 2) * 0.24, Math.sin(a) * 0.24); g.add(lf);
+        put(new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), lm), Math.cos(a) * 0.24, 1.2 + (i % 2) * 0.24, Math.sin(a) * 0.24, false, g);
       }
-      g.scale.setScalar(sc || 1); g.position.set(x, 0, z); scene.add(g);
+      g.scale.setScalar(sc || 1);
+      put(g, x, 0, z);
     }
     buildPlant(-3.8, -9.8, 1.35); buildPlant(2.1, -9.8, 1.25); buildPlant(13.9, -9.8, 1.2);
     buildPlant(13.9, 9.6, 1.3); buildPlant(-14.1, 9.8, 1.2); buildPlant(3.6, 9.4, 1.15);
+
+    function updateHUD(st) {
+      const latest = st.latest || {};
+      const dot = document.getElementById("live-dot");
+      dot.className = "live-dot" + (st.market_open === false ? " closed" : "");
+      const mStatus = st.market_open === false ? "休市复盘模式" : "24h 云端自动值守";
+      document.getElementById("sub-status").textContent =
+        `${mStatus} · 会议 #${latest.meeting_id || 0} · 更新 ${st.last_updated_myt || "-"}`;
+      document.getElementById("hud-price").textContent = st.price ? Number(st.price).toFixed(2) : "--.--";
+
+      const vEl = document.getElementById("hud-verdict");
+      const act = (latest.action || "WAIT").toUpperCase();
+      const dec = (latest.decision || "WATCH").toUpperCase();
+      if (dec === "APPROVED" && act === "BUY") {
+        vEl.className = "verdict-pill pill-buy"; vEl.textContent = "🟢 BUY 做多建议";
+      } else if (dec === "APPROVED" && act === "SELL") {
+        vEl.className = "verdict-pill pill-sell"; vEl.textContent = "🔴 SELL 做空建议";
+      } else if (dec === "VETOED") {
+        vEl.className = "verdict-pill pill-veto"; vEl.textContent = `🟡 ${act} (风控拦截)`;
+      } else {
+        vEl.className = "verdict-pill pill-wait"; vEl.textContent = "⚪ WAIT 静默观望";
+      }
+      refreshTotemTexture(st);
+      refreshTickerBanner(st);
+    }
+
+    async function fetchOfficeState() {
+      try {
+        const res = await fetch("data/office_state.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        officeState = await res.json();
+        updateHUD(officeState);
+        loadWhiteboardChart(officeState.chart_url || "charts/latest.png");
+      } catch (e) {
+        updateHUD(officeState);
+      }
+      runSecurityAudit();
+    }
 
     // ==================== 7 ARTICULATED 3D AI EMPLOYEES ====================
     const AGENT_DEFS = [
@@ -1037,8 +1012,8 @@
 
     function createAgentMesh(def) {
       const root = new THREE.Group(), bodyGroup = new THREE.Group(); root.add(bodyGroup);
-      const sh = new THREE.Mesh(new THREE.CircleGeometry(0.36, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 }));
-      sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02; root.add(sh);
+      const sh = put(new THREE.Mesh(new THREE.CircleGeometry(0.36, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 })), 0, 0.02, 0, false, root);
+      sh.rotation.x = -Math.PI / 2;
       const suitMat = new THREE.MeshStandardMaterial({ color: def.suit, roughness: 0.62 });
       const pantsMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
       const skinMat = new THREE.MeshStandardMaterial({ color: def.skin, roughness: 0.6 });
@@ -1046,40 +1021,35 @@
 
       const mkLimb = (w, h, d, mat, px, py, oy) => {
         const g = new THREE.Group(); g.position.set(px, py, 0);
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.y = oy; m.castShadow = true; g.add(m); bodyGroup.add(g); return g;
+        put(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat), 0, oy, 0, true, g);
+        bodyGroup.add(g); return g;
       };
       const legL = mkLimb(0.14, 0.72, 0.15, pantsMat, -0.11, 0.72, -0.36);
       const legR = mkLimb(0.14, 0.72, 0.15, pantsMat,  0.11, 0.72, -0.36);
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.24), suitMat);
-      torso.position.y = 1.02; torso.castShadow = true; torso.userData = { clickable: "agent", agentId: def.id }; bodyGroup.add(torso); clickableMeshes.push(torso);
-      const shirtV = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.255), new THREE.MeshStandardMaterial({ color: def.shirt }));
-      shirtV.position.set(0, 1.08, 0.005); bodyGroup.add(shirtV);
+      const torso = put(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.24), suitMat), 0, 1.02, 0, true, bodyGroup);
+      torso.userData = { clickable: "agent", agentId: def.id }; clickableMeshes.push(torso);
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.255), new THREE.MeshStandardMaterial({ color: def.shirt })), 0, 1.08, 0.005, false, bodyGroup);
 
       const armL = mkLimb(0.12, 0.48, 0.12, suitMat, -0.27, 1.24, -0.22);
       const armR = mkLimb(0.12, 0.48, 0.12, suitMat,  0.27, 1.24, -0.22);
-      const handMug = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.09, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      handMug.position.set(0, -0.46, 0.08); handMug.visible = false; armR.add(handMug);
+      const handMug = put(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.09, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc })), 0, -0.46, 0.08, false, armR);
+      handMug.visible = false;
 
       const head = new THREE.Group(); head.position.y = 1.48;
-      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.19, 18, 16), skinMat);
-      skull.castShadow = true; skull.userData = { clickable: "agent", agentId: def.id }; head.add(skull); clickableMeshes.push(skull);
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.20, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
-      hair.position.y = 0.03; head.add(hair);
-      [-0.065, 0.065].forEach(ex => {
-        const e = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
-        e.position.set(ex, 0.01, 0.175); head.add(e);
-      });
-      // Cybersec visor / glasses for Noah
+      const skull = put(new THREE.Mesh(new THREE.SphereGeometry(0.19, 18, 16), skinMat), 0, 0, 0, true, head);
+      skull.userData = { clickable: "agent", agentId: def.id }; clickableMeshes.push(skull);
+      put(new THREE.Mesh(new THREE.SphereGeometry(0.20, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat), 0, 0.03, 0, false, head);
+      [-0.065, 0.065].forEach(ex => put(new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), new THREE.MeshBasicMaterial({ color: 0x0f172a })), ex, 0.01, 0.175, false, head));
       if (def.id === "security") {
-        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.055, 0.06), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.7 }));
-        visor.position.set(0, 0.015, 0.175); head.add(visor);
+        put(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.055, 0.06), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.7 })), 0, 0.015, 0.175, false, head);
       }
       bodyGroup.add(head);
 
       const tag = document.createElement("div"); tag.className = "agent-tag";
       tag.innerHTML = `<div class="speech-bubble"></div><div class="agent-name"><span class="role-dot" style="background:${def.color}"></span>${def.name} · ${def.title}</div>`;
       labelsLayer.appendChild(tag);
-      root.position.set(def.desk.x, 0, def.desk.z); root.rotation.y = def.desk.faceY; scene.add(root);
+      root.rotation.y = def.desk.faceY;
+      put(root, def.desk.x, 0, def.desk.z);
 
       return { def, root, bodyGroup, legL, legR, armL, armR, head, handMug, tag, bubbleEl: tag.querySelector(".speech-bubble"), waypoints: [], state: "SITTING", targetFaceY: def.desk.faceY, finalState: "SITTING", bubbleTimer: 0, walkPhase: Math.random() * 6 };
     }
@@ -1092,7 +1062,6 @@
       agent.bubbleTimer = dur || 5.4;
     }
 
-    // Wall-Safe Waypoint Routing across Grand Central Avenue (z = -0.2)
     function sendAgentTo(agent, dx, dz, faceY, finalState) {
       const cx = agent.root.position.x, cz = agent.root.position.z;
       const inSoc = cx < -5.2 && cz < -2.4, toSoc = dx < -5.2 && dz < -2.4;
@@ -1111,7 +1080,7 @@
       agent.waypoints = pts; agent.state = "WALKING"; agent.targetFaceY = faceY; agent.finalState = finalState; agent.handMug.visible = false;
     }
 
-    // ==================== OFFICE DIRECTOR & LIVE CHATTER ====================
+    // ==================== DIRECTOR & CHATTER ====================
     const phasePill = document.getElementById("phase-pill");
     let officeMode = "WORK", modeClock = 0, chatterClock = 2.5, meetingStep = 0, meetingClock = 0, breakCooldown = 14, patrolCooldown = 20;
 
@@ -1181,8 +1150,7 @@
 
     function buildMeetingScript() {
       const base = (officeState.latest && officeState.latest.dialogue) ? [...officeState.latest.dialogue] : [...FALLBACK_STATE.latest.dialogue];
-      const hasSec = base.some(x => x.role === "security");
-      if (!hasSec) {
+      if (!base.some(x => x.role === "security")) {
         base.push({ role: "quant", text: getLiveChatter("quant") });
         base.push({ role: "security", text: getLiveChatter("security") });
         base.push({ role: "exec", text: getLiveChatter("exec") });
@@ -1221,7 +1189,7 @@
       }
     }
 
-    // ==================== DRAWER (TRADE REPORT + SOC SECURITY CENTER) ====================
+    // ==================== DRAWER ====================
     const drawer = document.getElementById("report-drawer");
     const drawerContent = document.getElementById("drawer-content");
     const drawerTitle = document.getElementById("drawer-title");
@@ -1369,7 +1337,6 @@
       }
       controls.update();
 
-      // Holographic Security Shield color & rotation reflects REAL system health
       const shieldHex = securityReport.overall === "ERR" ? 0xef4444 : (securityReport.overall === "WARN" ? 0xf59e0b : 0x10b981);
       holoRingMat.color.setHex(shieldHex);
       socLight.color.setHex(securityReport.overall === "ERR" ? 0xf87171 : (securityReport.overall === "WARN" ? 0xfbbf24 : 0x22d3ee));
