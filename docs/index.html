@@ -376,7 +376,7 @@
       document.getElementById("hud-session-sub").textContent = s.sub;
     }
 
-    // ==================== BACKTEST ENGINE (DR. LIAM) ====================
+// ==================== BACKTEST ENGINE (DR. LIAM - REAL + SIM) ====================
     const BT_PRESETS = {
       h4_pullback: { label: "H4 顺势回踩（推荐）", capital: 10000, riskPct: 1.0, winRate: 48, rr: 2.0, trades: 120, seed: 42 },
       london_brk:  { label: "伦敦盘突破策略",     capital: 10000, riskPct: 1.5, winRate: 43, rr: 2.3, trades: 120, seed: 77 },
@@ -385,6 +385,108 @@
     };
     const btConfig = { preset: "h4_pullback", capital: 10000, riskPct: 1.0, winRate: 48, rr: 2.0, trades: 120, seed: 42 };
     let btResult = null;
+
+    const realBtState = {
+      available: false,
+      mode: "real", // "real" 真实历史回测 | "sim" 参数沙盘
+      selectedKey: null,
+      keys: [],
+      strategies: {},
+      spreadUsd: 0.35,
+      updatedAt: ""
+    };
+
+    function normalizeRealStrategy(key, raw, rootBt) {
+      const m = Object.assign({}, raw || {}, (raw && raw.summary) || {}, (raw && raw.metrics) || {});
+      const cap0 = Number(m.initial_capital ?? m.cap0 ?? (rootBt && rootBt.initial_capital) ?? 10000) || 10000;
+      const rawCurve = Array.isArray(raw && raw.equity_curve) ? raw.equity_curve
+        : (Array.isArray(raw && raw.curve) ? raw.curve : (Array.isArray(m.equity_curve) ? m.equity_curve : []));
+      let curve = rawCurve.map(pt => typeof pt === "number" ? pt : Number(pt && (pt.equity ?? pt.balance ?? pt.value ?? pt.y))).filter(v => Number.isFinite(v));
+      const equity = Number(m.final_equity ?? m.equity ?? m.ending_capital ?? (curve.length ? curve[curve.length - 1] : cap0)) || cap0;
+      if (curve.length < 2) curve = [cap0, equity];
+
+      const netProfit = (m.net_profit != null || m.net_profit_usd != null) ? Number(m.net_profit ?? m.net_profit_usd) : (equity - cap0);
+      const retPct = (m.return_pct != null || m.total_return_pct != null || m.ret_pct != null)
+        ? Number(m.return_pct ?? m.total_return_pct ?? m.ret_pct)
+        : (cap0 > 0 ? ((equity - cap0) / cap0) * 100 : 0);
+      const maxDD = Math.abs(Number(m.max_drawdown_pct ?? m.max_dd_pct ?? m.max_drawdown ?? m.maxDD ?? 0) || 0);
+      const pf = Number(m.profit_factor ?? m.pf ?? 0) || 0;
+      const tradesArr = Array.isArray(raw && raw.recent_trades) ? raw.recent_trades
+        : (Array.isArray(raw && raw.trades) ? raw.trades : (Array.isArray(raw && raw.trade_log) ? raw.trade_log : []));
+      const totalTrades = Number(m.total_trades ?? m.trades_count ?? m.num_trades ?? tradesArr.length) || 0;
+      const wins = Number(m.wins ?? m.winning_trades ?? 0) || 0;
+      const losses = Number(m.losses ?? m.losing_trades ?? Math.max(0, totalTrades - wins)) || 0;
+      let actualWR = Number(m.win_rate_pct ?? m.win_rate ?? m.winrate ?? (totalTrades > 0 ? (wins / totalTrades) * 100 : 0)) || 0;
+      if (actualWR > 0 && actualWR <= 1 && m.win_rate_pct == null) actualWR *= 100;
+      const expectancyR = Number(m.expectancy_r ?? m.expectancy ?? m.avg_r ?? 0) || 0;
+      const maxLoseStreak = Number(m.max_consecutive_losses ?? m.max_lose_streak ?? m.max_loss_streak ?? 0) || 0;
+      const period = m.period || (m.start_time && m.end_time ? `${m.start_time} ~ ${m.end_time}` : (m.date_range || (rootBt && rootBt.period) || ""));
+      const barsTested = m.bars_tested ?? m.bars ?? m.sample_bars ?? null;
+
+      return {
+        isReal: true,
+        key,
+        label: String(m.name || m.label || m.title || key),
+        timeframe: String(m.timeframe || m.tf || ""),
+        description: String(m.description || m.rule || ""),
+        period: String(period),
+        barsTested,
+        cap0, equity, netProfit, retPct, maxDD, wins, losses, totalTrades,
+        actualWR, pf, expectancyR, maxLoseStreak,
+        safeRisk: Number((rootBt && rootBt.risk_pct) || m.risk_pct || 1.0),
+        curve,
+        trades: tradesArr
+      };
+    }
+
+    function syncRealBacktestFromState() {
+      const bt = officeState && officeState.backtest;
+      if (!bt || typeof bt !== "object") {
+        realBtState.available = false;
+        return;
+      }
+      const map = {};
+      if (bt.strategies && Array.isArray(bt.strategies)) {
+        bt.strategies.forEach((s, idx) => {
+          const k = String((s && (s.id || s.key || s.name)) || ("strat_" + idx));
+          map[k] = normalizeRealStrategy(k, s, bt);
+        });
+      } else if (bt.strategies && typeof bt.strategies === "object") {
+        Object.keys(bt.strategies).forEach(k => {
+          if (bt.strategies[k] && typeof bt.strategies[k] === "object") {
+            map[k] = normalizeRealStrategy(k, bt.strategies[k], bt);
+          }
+        });
+      } else if (bt.equity_curve || bt.trades || bt.return_pct != null) {
+        map.default = normalizeRealStrategy("default", bt, bt);
+      }
+
+      const keys = Object.keys(map);
+      realBtState.strategies = map;
+      realBtState.keys = keys;
+      realBtState.available = keys.length > 0;
+      realBtState.spreadUsd = Number(bt.spread_usd ?? 0.35);
+      realBtState.updatedAt = String(bt.updated_at || officeState.last_updated_myt || "");
+
+      if (realBtState.available) {
+        if (!realBtState.selectedKey || !map[realBtState.selectedKey]) {
+          realBtState.selectedKey = (bt.default_strategy && map[bt.default_strategy]) ? bt.default_strategy : keys[0];
+        }
+      }
+      if (typeof refreshBacktestWallCanvas === "function") refreshBacktestWallCanvas();
+    }
+
+    function getActiveBacktestDisplay() {
+      if (realBtState.available && realBtState.mode === "real" && realBtState.strategies[realBtState.selectedKey]) {
+        return realBtState.strategies[realBtState.selectedKey];
+      }
+      const sim = btResult || runBacktestSimulation();
+      return Object.assign({
+        isReal: false,
+        label: (BT_PRESETS[btConfig.preset] && BT_PRESETS[btConfig.preset].label) || "自定义参数",
+        totalTrades: btConfig.trades
+      }, sim);
+    }
 
     function seededRandom(seed) {
       let s = seed % 2147483647;
@@ -429,7 +531,7 @@
       const safeRisk = Math.min(2.0, Math.max(0.5, Number((kellyPct * 0.25).toFixed(2))));
 
       btResult = { cap0, equity, netProfit, retPct, maxDD, wins, losses: n - wins, actualWR: (wins / n) * 100, pf, expectancyR, maxLoseStreak, safeRisk, curve };
-      refreshBacktestWallCanvas();
+      if (typeof refreshBacktestWallCanvas === "function") refreshBacktestWallCanvas();
       return btResult;
     }
 
@@ -444,11 +546,11 @@
         const y = (h / 4) * i;
         ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(w - 12, y); ctx.stroke();
       }
-      const pts = res.curve;
-      const minV = Math.min.apply(null, pts) * 0.985;
-      const maxV = Math.max.apply(null, pts) * 1.015;
+      const pts = (res.curve && res.curve.length >= 2) ? res.curve : [res.cap0 || 10000, res.equity || 10000];
+      const minV = Math.min.apply(null, pts) * 0.992;
+      const maxV = Math.max.apply(null, pts) * 1.008;
       const span = Math.max(1, maxV - minV);
-      const padL = compact ? 14 : 18, padR = 14, padT = compact ? 42 : 20, padB = 18;
+      const padL = compact ? 14 : 18, padR = 14, padT = compact ? 44 : 20, padB = 20;
       const gw = w - padL - padR, gh = h - padT - padB;
 
       const baseY = padT + gh - ((res.cap0 - minV) / span) * gh;
@@ -462,9 +564,10 @@
       grad.addColorStop(0, res.netProfit >= 0 ? "rgba(16, 185, 129, 0.34)" : "rgba(239, 68, 68, 0.34)");
       grad.addColorStop(1, "rgba(7, 13, 26, 0.0)");
 
+      const denom = Math.max(1, pts.length - 1);
       ctx.beginPath();
       pts.forEach((v, idx) => {
-        const x = padL + (idx / (pts.length - 1)) * gw;
+        const x = padL + (idx / denom) * gw;
         const y = padT + gh - ((v - minV) / span) * gh;
         if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
@@ -1006,15 +1109,22 @@
     const btWallMesh = put(new THREE.Mesh(new THREE.PlaneGeometry(6.55, 2.75), new THREE.MeshBasicMaterial({ map: btWallTex })), -0.6, 2.55, -13.6);
     btWallMesh.userData = { clickable: "backtest" };
 
-    function refreshBacktestWallCanvas() {
-      if (!btResult) return;
-      drawEquityCanvas(btWallCan, btResult, true);
+   function refreshBacktestWallCanvas() {
+      if (typeof btWallCan === "undefined" || typeof btWallTex === "undefined") return;
+      const cur = getActiveBacktestDisplay();
+      if (!cur) return;
+      drawEquityCanvas(btWallCan, cur, true);
       const ctx = btWallCan.getContext("2d");
-      ctx.fillStyle = "#c4b5fd"; ctx.font = "bold 20px sans-serif";
-      ctx.fillText(`🔬 DR. LIAM BACKTEST LAB · ${btConfig.trades} TRADES`, 16, 28);
+      if (cur.isReal) {
+        ctx.fillStyle = "#34d399"; ctx.font = "bold 19px sans-serif";
+        ctx.fillText(`✅ REAL XAU/USD · ${cur.label.slice(0, 14)} · ${cur.totalTrades} 笔`, 16, 28);
+      } else {
+        ctx.fillStyle = "#c4b5fd"; ctx.font = "bold 19px sans-serif";
+        ctx.fillText(`🔬 SIM LAB · ${cur.label.slice(0, 14)} · ${cur.totalTrades} TRADES`, 16, 28);
+      }
       ctx.fillStyle = "#fbbf24"; ctx.font = "bold 16px sans-serif";
       ctx.textAlign = "right";
-      ctx.fillText(`WR ${btResult.actualWR.toFixed(1)}%  |  PF ${btResult.pf.toFixed(2)}  |  DD -${btResult.maxDD.toFixed(1)}%`, 744, 28);
+      ctx.fillText(`WR ${cur.actualWR.toFixed(1)}%  |  PF ${cur.pf.toFixed(2)}  |  DD -${cur.maxDD.toFixed(1)}%`, 744, 28);
       ctx.textAlign = "left";
       btWallTex.needsUpdate = true;
     }
@@ -1632,12 +1742,21 @@
       Object.keys(tabs).forEach(k => tabs[k].classList.toggle("active", activeTab === k));
 
       if (activeTab === "backtest") {
-        drawerTitle.textContent = "🔬 Dr. Liam · 量化回测实验室与历史战绩";
-        const res = btResult || runBacktestSimulation();
+        drawerTitle.textContent = "🔬 Dr. Liam · XAU/USD 真实历史回测与实验室";
         const hs = computeRealHistoryStats();
-        const presetBtns = Object.keys(BT_PRESETS).map(k =>
-          `<button class="preset-chip ${btConfig.preset === k ? "active" : ""}" data-preset="${k}">${BT_PRESETS[k].label}</button>`
-        ).join("");
+        const showReal = realBtState.available && realBtState.mode === "real";
+        const res = showReal ? realBtState.strategies[realBtState.selectedKey] : (btResult || runBacktestSimulation());
+
+        const modeBarHtml = `
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+            <button class="dtab ${realBtState.mode === "real" ? "active" : ""}" id="btn-bt-mode-real" style="border-color:${realBtState.available ? "rgba(52,211,153,0.55)" : "rgba(148,163,184,0.25)"};">
+              ${realBtState.available ? "✅ 真实 K 线历史回测" : "⏳ 真实 K 线回测（待同步）"}
+            </button>
+            <button class="dtab ${realBtState.mode === "sim" ? "active" : ""}" id="btn-bt-mode-sim">
+              🎛️ 参数沙盘推演
+            </button>
+          </div>`;
+
         const trackedHtml = hs.tracked.length
           ? hs.tracked.slice(0, 8).map(t => `
             <div class="history-item">
@@ -1649,63 +1768,166 @@
             </div>`).join("")
           : `<div style="font-size:12px;color:#94a3b8;">云端目前以观望为主（共记录 ${hs.total} 轮分析：BUY ${hs.buys} / SELL ${hs.sells} / WAIT ${hs.waits}），出现开单信号后 Liam 会自动在这里追踪每一笔的实盘胜负与盈亏。</div>`;
 
-        drawerContent.innerHTML = `
-          <div class="section-box" style="margin-top:0;border-color:rgba(167,139,250,0.45);">
-            <div class="section-title"><span style="color:#c4b5fd;">📈 策略资金曲线模拟器（同步投影到 3D 回测大屏）</span></div>
-            <div class="preset-row">${presetBtns}</div>
-            <canvas class="bt-canvas" id="drawer-bt-canvas" width="440" height="175"></canvas>
-            <div class="trade-grid-3">
-              <div class="kv"><div class="k">模拟净收益</div><div class="v" style="color:${res.netProfit >= 0 ? "#34d399" : "#f87171"}">${res.retPct >= 0 ? "+" : ""}${res.retPct.toFixed(1)}%</div></div>
-              <div class="kv"><div class="k">最大回撤 DD</div><div class="v" style="color:#fbbf24">-${res.maxDD.toFixed(1)}%</div></div>
-              <div class="kv"><div class="k">盈利因子 PF</div><div class="v" style="color:#38bdf8">${res.pf.toFixed(2)}</div></div>
-              <div class="kv"><div class="k">单笔期望值</div><div class="v">${res.expectancyR >= 0 ? "+" : ""}${res.expectancyR.toFixed(2)}R</div></div>
-              <div class="kv"><div class="k">最大连亏</div><div class="v">${res.maxLoseStreak} 笔</div></div>
-              <div class="kv"><div class="k">建议单笔风控</div><div class="v" style="color:#34d399">${res.safeRisk}%</div></div>
-            </div>
-            <div class="form-grid" style="margin-top:10px;">
-              <div class="field"><label>初始本金 ($ USD)</label><input type="number" id="bt-cap" value="${btConfig.capital}" step="500" /></div>
-              <div class="field"><label>单笔风险 (%)</label><input type="number" id="bt-risk" value="${btConfig.riskPct}" step="0.25" min="0.2" max="10" /></div>
-              <div class="field"><label>策略预估胜率 (%)</label><input type="number" id="bt-wr" value="${btConfig.winRate}" step="1" min="15" max="85" /></div>
-              <div class="field"><label>目标盈亏比 (R)</label><input type="number" id="bt-rr" value="${btConfig.rr}" step="0.1" min="0.8" max="6" /></div>
-            </div>
-            <button class="action-btn purple" id="btn-run-bt">⚡ 让 Liam 重新跑回测（含黄金点差损耗）</button>
-          </div>
+        if (showReal) {
+          const stratBtns = realBtState.keys.map(k => {
+            const s = realBtState.strategies[k];
+            return `<button class="preset-chip ${realBtState.selectedKey === k ? "active" : ""}" data-real-strat="${k}">${s.label}${s.timeframe ? ` (${s.timeframe})` : ""}</button>`;
+          }).join("");
 
-          <div class="section-box">
-            <div class="section-title"><span>🧾 本系统实盘历史信号追踪（实时比对现价 $${Number(officeState.price || 0).toFixed(2)}）</span></div>
-            <div class="trade-grid-3" style="margin-bottom:10px;margin-top:0;">
-              <div class="kv"><div class="k">累计分析</div><div class="v">${hs.total} 轮</div></div>
-              <div class="kv"><div class="k">通过信号</div><div class="v" style="color:#34d399">${hs.approved} 笔</div></div>
-              <div class="kv"><div class="k">风控拦截</div><div class="v" style="color:#fbbf24">${hs.vetoed} 笔</div></div>
-            </div>
-            ${trackedHtml}
-          </div>`;
+          const tradesLogHtml = (res.trades && res.trades.length)
+            ? res.trades.slice().reverse().slice(0, 12).map(t => {
+                const dir = String(t.direction || t.side || t.action || "BUY").toUpperCase();
+                const pnlUsd = Number(t.pnl_usd ?? t.pnl ?? t.profit ?? 0);
+                const rVal = t.r_multiple ?? t.pnl_r ?? t.r;
+                const ent = Number(t.entry_price ?? t.entry ?? 0);
+                const ext = Number(t.exit_price ?? t.exit ?? 0);
+                const tIn = t.entry_time || t.open_time || t.time || "-";
+                const tOut = t.exit_time || t.close_time || "";
+                const reason = t.exit_reason || t.outcome || t.result || t.reason || "";
+                const win = pnlUsd >= 0;
+                return `
+                  <div class="history-item">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+                      <strong>${dir === "BUY" ? "🟢 BUY" : "🔴 SELL"} ${reason ? `· ${reason}` : ""}</strong>
+                      <span style="color:${win ? "#34d399" : "#f87171"};font-weight:700;">
+                        ${win ? "+" : ""}$${pnlUsd.toFixed(1)}${rVal != null ? ` (${Number(rVal) >= 0 ? "+" : ""}${Number(rVal).toFixed(2)}R)` : ""}
+                      </span>
+                    </div>
+                    <div style="color:#94a3b8;font-size:11.5px;">进 ${ent ? ent.toFixed(2) : "-"} → 出 ${ext ? ext.toFixed(2) : "-"} ｜ ${tIn}${tOut ? ` → ${String(tOut).slice(5)}` : ""}</div>
+                  </div>`;
+              }).join("")
+            : `<div style="font-size:12px;color:#94a3b8;">该策略在当前历史窗口内暂未触发完整平仓交易。</div>`;
 
-        drawEquityCanvas(document.getElementById("drawer-bt-canvas"), res, false);
-        drawerContent.querySelectorAll(".preset-chip").forEach(btn => {
-          btn.onclick = () => {
-            const p = BT_PRESETS[btn.dataset.preset];
-            Object.assign(btConfig, p, { preset: btn.dataset.preset });
+          drawerContent.innerHTML = `
+            ${modeBarHtml}
+            <div class="section-box" style="margin-top:0;border-color:rgba(52,211,153,0.48);">
+              <div class="section-title">
+                <span style="color:#34d399;">✅ Twelve Data 真实 XAU/USD 历史 K 线回测</span>
+                <span style="font-size:10.5px;color:#94a3b8;">点差 $${realBtState.spreadUsd.toFixed(2)}</span>
+              </div>
+              <div class="preset-row">${stratBtns}</div>
+              ${res.description ? `<div style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;line-height:1.45;">${res.description}</div>` : ""}
+              <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">
+                ${res.period ? `📅 区间：${res.period}` : ""}${res.barsTested ? ` ｜ 📊 样本：${res.barsTested} 根 K 线` : ""} ｜ 🧾 成交：${res.totalTrades} 笔
+              </div>
+              <canvas class="bt-canvas" id="drawer-bt-canvas" width="440" height="175" style="border-color:rgba(52,211,153,0.38);"></canvas>
+              <div class="trade-grid-3">
+                <div class="kv"><div class="k">真实净收益</div><div class="v" style="color:${res.netProfit >= 0 ? "#34d399" : "#f87171"}">${res.retPct >= 0 ? "+" : ""}${res.retPct.toFixed(1)}%</div></div>
+                <div class="kv"><div class="k">真实胜率</div><div class="v" style="color:#38bdf8">${res.actualWR.toFixed(1)}% <span style="font-size:10px;color:#94a3b8">(${res.wins}W/${res.losses}L)</span></div></div>
+                <div class="kv"><div class="k">最大回撤 DD</div><div class="v" style="color:#fbbf24">-${res.maxDD.toFixed(1)}%</div></div>
+                <div class="kv"><div class="k">盈利因子 PF</div><div class="v">${res.pf.toFixed(2)}</div></div>
+                <div class="kv"><div class="k">单笔期望值</div><div class="v">${res.expectancyR >= 0 ? "+" : ""}${res.expectancyR.toFixed(2)}R</div></div>
+                <div class="kv"><div class="k">最大连亏</div><div class="v">${res.maxLoseStreak} 笔</div></div>
+              </div>
+            </div>
+
+            <div class="section-box">
+              <div class="section-title"><span>📜 真实历史逐笔成交明细（最近 12 笔）</span></div>
+              ${tradesLogHtml}
+            </div>
+
+            <div class="section-box">
+              <div class="section-title"><span>🧾 本系统实盘历史信号追踪（实时比对现价 $${Number(officeState.price || 0).toFixed(2)}）</span></div>
+              <div class="trade-grid-3" style="margin-bottom:10px;margin-top:0;">
+                <div class="kv"><div class="k">累计分析</div><div class="v">${hs.total} 轮</div></div>
+                <div class="kv"><div class="k">通过信号</div><div class="v" style="color:#34d399">${hs.approved} 笔</div></div>
+                <div class="kv"><div class="k">风控拦截</div><div class="v" style="color:#fbbf24">${hs.vetoed} 笔</div></div>
+              </div>
+              ${trackedHtml}
+            </div>`;
+
+          drawEquityCanvas(document.getElementById("drawer-bt-canvas"), res, false);
+          drawerContent.querySelectorAll("[data-real-strat]").forEach(btn => {
+            btn.onclick = () => {
+              realBtState.selectedKey = btn.dataset.realStrat;
+              refreshBacktestWallCanvas();
+              renderDrawerContent();
+              const cur = realBtState.strategies[realBtState.selectedKey];
+              const liam = agents.find(a => a.def.id === "backtest");
+              if (liam && cur) say(liam, `已切换真实历史回测「${cur.label}」：${cur.totalTrades} 笔成交，净收益 ${cur.retPct >= 0 ? "+" : ""}${cur.retPct.toFixed(1)}%！`, 5.0);
+            };
+          });
+        } else {
+          const waitBanner = realBtState.mode === "real" && !realBtState.available
+            ? `<div style="margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.45);font-size:12px;color:#fde68a;line-height:1.5;">
+                ⏳ 尚未读取到云端真实历史回测数据。请去 GitHub 仓库的 <strong>Actions</strong> 手动运行一次工作流（周末记得勾选/填写 <code>FORCE_RUN=true</code>），跑完刷新本页即可自动切换为真实 XAU/USD 历史曲线！当前先展示参数沙盘。
+              </div>`
+            : "";
+          const presetBtns = Object.keys(BT_PRESETS).map(k =>
+            `<button class="preset-chip ${btConfig.preset === k ? "active" : ""}" data-preset="${k}">${BT_PRESETS[k].label}</button>`
+          ).join("");
+
+          drawerContent.innerHTML = `
+            ${modeBarHtml}
+            ${waitBanner}
+            <div class="section-box" style="margin-top:0;border-color:rgba(167,139,250,0.45);">
+              <div class="section-title"><span style="color:#c4b5fd;">🎛️ 蒙特卡洛参数沙盘（自定义胜率与盈亏比推演）</span></div>
+              <div class="preset-row">${presetBtns}</div>
+              <canvas class="bt-canvas" id="drawer-bt-canvas" width="440" height="175"></canvas>
+              <div class="trade-grid-3">
+                <div class="kv"><div class="k">模拟净收益</div><div class="v" style="color:${res.netProfit >= 0 ? "#34d399" : "#f87171"}">${res.retPct >= 0 ? "+" : ""}${res.retPct.toFixed(1)}%</div></div>
+                <div class="kv"><div class="k">最大回撤 DD</div><div class="v" style="color:#fbbf24">-${res.maxDD.toFixed(1)}%</div></div>
+                <div class="kv"><div class="k">盈利因子 PF</div><div class="v" style="color:#38bdf8">${res.pf.toFixed(2)}</div></div>
+                <div class="kv"><div class="k">单笔期望值</div><div class="v">${res.expectancyR >= 0 ? "+" : ""}${res.expectancyR.toFixed(2)}R</div></div>
+                <div class="kv"><div class="k">最大连亏</div><div class="v">${res.maxLoseStreak} 笔</div></div>
+                <div class="kv"><div class="k">建议单笔风控</div><div class="v" style="color:#34d399">${res.safeRisk}%</div></div>
+              </div>
+              <div class="form-grid" style="margin-top:10px;">
+                <div class="field"><label>初始本金 ($ USD)</label><input type="number" id="bt-cap" value="${btConfig.capital}" step="500" /></div>
+                <div class="field"><label>单笔风险 (%)</label><input type="number" id="bt-risk" value="${btConfig.riskPct}" step="0.25" min="0.2" max="10" /></div>
+                <div class="field"><label>策略预估胜率 (%)</label><input type="number" id="bt-wr" value="${btConfig.winRate}" step="1" min="15" max="85" /></div>
+                <div class="field"><label>目标盈亏比 (R)</label><input type="number" id="bt-rr" value="${btConfig.rr}" step="0.1" min="0.8" max="6" /></div>
+              </div>
+              <button class="action-btn purple" id="btn-run-bt">⚡ 让 Liam 重新跑沙盘推演</button>
+            </div>
+
+            <div class="section-box">
+              <div class="section-title"><span>🧾 本系统实盘历史信号追踪（实时比对现价 $${Number(officeState.price || 0).toFixed(2)}）</span></div>
+              <div class="trade-grid-3" style="margin-bottom:10px;margin-top:0;">
+                <div class="kv"><div class="k">累计分析</div><div class="v">${hs.total} 轮</div></div>
+                <div class="kv"><div class="k">通过信号</div><div class="v" style="color:#34d399">${hs.approved} 笔</div></div>
+                <div class="kv"><div class="k">风控拦截</div><div class="v" style="color:#fbbf24">${hs.vetoed} 笔</div></div>
+              </div>
+              ${trackedHtml}
+            </div>`;
+
+          drawEquityCanvas(document.getElementById("drawer-bt-canvas"), res, false);
+          drawerContent.querySelectorAll(".preset-chip").forEach(btn => {
+            btn.onclick = () => {
+              const p = BT_PRESETS[btn.dataset.preset];
+              Object.assign(btConfig, p, { preset: btn.dataset.preset });
+              runBacktestSimulation();
+              renderDrawerContent();
+              const liam = agents.find(a => a.def.id === "backtest");
+              if (liam) say(liam, `已切换「${p.label}」沙盘模型，模拟收益 ${btResult.retPct >= 0 ? "+" : ""}${btResult.retPct.toFixed(1)}%！`, 4.8);
+            };
+          });
+          document.getElementById("btn-run-bt").onclick = () => {
+            btConfig.capital = Number(document.getElementById("bt-cap").value) || 10000;
+            btConfig.riskPct = Number(document.getElementById("bt-risk").value) || 1.0;
+            btConfig.winRate = Number(document.getElementById("bt-wr").value) || 48;
+            btConfig.rr = Number(document.getElementById("bt-rr").value) || 2.0;
+            btConfig.seed = Math.floor(Math.random() * 9000) + 100;
             runBacktestSimulation();
             renderDrawerContent();
             const liam = agents.find(a => a.def.id === "backtest");
-            if (liam) say(liam, `已切换「${p.label}」回测模型，模拟收益 ${btResult.retPct >= 0 ? "+" : ""}${btResult.retPct.toFixed(1)}%！`, 4.8);
+            if (liam) say(liam, `沙盘推演完成！最终权益 $${Math.round(btResult.equity).toLocaleString()}，最大回撤 ${btResult.maxDD.toFixed(1)}%。`, 5.0);
           };
-        });
-        document.getElementById("btn-run-bt").onclick = () => {
-          btConfig.capital = Number(document.getElementById("bt-cap").value) || 10000;
-          btConfig.riskPct = Number(document.getElementById("bt-risk").value) || 1.0;
-          btConfig.winRate = Number(document.getElementById("bt-wr").value) || 48;
-          btConfig.rr = Number(document.getElementById("bt-rr").value) || 2.0;
-          btConfig.seed = Math.floor(Math.random() * 9000) + 100;
-          runBacktestSimulation();
+        }
+
+        document.getElementById("btn-bt-mode-real").onclick = () => {
+          realBtState.mode = "real";
+          refreshBacktestWallCanvas();
           renderDrawerContent();
-          const liam = agents.find(a => a.def.id === "backtest");
-          if (liam) say(liam, `新回测完成！最终权益 $${Math.round(btResult.equity).toLocaleString()}，最大回撤 ${btResult.maxDD.toFixed(1)}%。`, 5.0);
+        };
+        document.getElementById("btn-bt-mode-sim").onclick = () => {
+          realBtState.mode = "sim";
+          refreshBacktestWallCanvas();
+          renderDrawerContent();
         };
         return;
       }
-
+      
       if (activeTab === "calc") {
         drawerTitle.textContent = "🧮 Chloe · XAU/USD 黄金仓位与风控计算器";
         drawerContent.innerHTML = `
@@ -1894,8 +2116,10 @@
         const res = await fetch("data/office_state.json?t=" + Date.now(), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         officeState = await res.json();
+        syncRealBacktestFromState();
         updateHUD(officeState);
         loadWhiteboardChart(officeState.chart_url || "charts/latest.png");
+        if (drawer.classList.contains("open") && activeTab === "backtest") renderDrawerContent();
       } catch (e) {
         updateHUD(officeState);
       }
