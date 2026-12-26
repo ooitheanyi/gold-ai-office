@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GOLD AI CAPITAL · 旗舰 3D 投研总部</title>
+  <title>GOLD AI CAPITAL · 摩天旗舰 3D 投研总部</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: #080d1a; color: #f1f5f9;
+      background: #060b16; color: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
       user-select: none; -webkit-user-select: none;
     }
@@ -19,18 +19,20 @@
       background: rgba(127, 29, 29, 0.94); border: 1px solid #f87171; color: #fecaca;
       font-size: 13px; line-height: 1.5;
     }
+
+    /* Top Luxury Glass HUD */
     .hud-top {
       position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
       display: flex; justify-content: space-between; align-items: flex-start;
       pointer-events: none; gap: 8px; flex-wrap: wrap;
     }
-    .hud-right-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .hud-left-group, .hud-right-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .glass-card {
-      pointer-events: auto; background: rgba(11, 18, 34, 0.8);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 14px; padding: 9px 13px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      pointer-events: auto; background: rgba(9, 15, 29, 0.78);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(212, 163, 72, 0.28);
+      border-radius: 14px; padding: 8px 13px;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
     }
     .brand-row { display: flex; align-items: center; gap: 10px; }
     .live-dot {
@@ -39,14 +41,21 @@
     }
     .live-dot.closed { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
     @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
-    .brand-title { font-weight: 800; font-size: 13.5px; letter-spacing: 0.5px; color: #f8fafc; }
+    .brand-title { font-weight: 800; font-size: 13.5px; letter-spacing: 0.6px; color: #fef3c7; }
     .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+    .session-chip {
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      border-color: rgba(56, 189, 248, 0.28);
+    }
+    .session-chip:hover { border-color: rgba(56, 189, 248, 0.65); }
 
     .sec-badge {
       cursor: pointer; display: flex; align-items: center; gap: 8px;
       transition: transform 0.15s, border-color 0.2s;
+      border-color: rgba(148, 163, 184, 0.25);
     }
-    .sec-badge:hover { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.6); }
+    .sec-badge:hover { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.65); }
     .sec-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
     .sec-ok { background: #10b981; box-shadow: 0 0 10px #10b981; }
     .sec-warn { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; animation: pulse 1.2s infinite; }
@@ -54,7 +63,7 @@
     .sec-label { font-size: 12px; font-weight: 700; color: #e2e8f0; }
     .sec-sub { font-size: 10.5px; color: #94a3b8; }
 
-    .ticker-box { display: flex; align-items: center; gap: 11px; }
+    .ticker-box { display: flex; align-items: center; gap: 11px; cursor: pointer; }
     .price-main { font-size: 19px; font-weight: 800; color: #fbbf24; font-variant-numeric: tabular-nums; }
     .verdict-pill { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
     .pill-buy { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
@@ -64,46 +73,51 @@
 
     .phase-pill {
       position: fixed; top: 72px; left: 12px; z-index: 18;
-      background: rgba(11, 18, 34, 0.74); backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 999px;
-      padding: 5px 12px; font-size: 11.5px; color: #bae6fd;
+      background: rgba(9, 15, 29, 0.74); backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 163, 72, 0.28); border-radius: 999px;
+      padding: 5px 13px; font-size: 11.5px; color: #e2e8f0;
     }
 
+    /* Bottom Dock */
     .hud-bottom {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
       z-index: 20; display: flex; gap: 6px; flex-wrap: nowrap;
-      max-width: 97vw; overflow-x: auto; padding: 6px 8px;
-      background: rgba(11, 18, 34, 0.86); backdrop-filter: blur(18px);
-      border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 16px;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+      max-width: 98vw; overflow-x: auto; padding: 6px 8px;
+      background: rgba(9, 15, 29, 0.88); backdrop-filter: blur(20px);
+      border: 1px solid rgba(212, 163, 72, 0.28); border-radius: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
     }
+    .dock-sep { width: 1px; background: rgba(148, 163, 184, 0.22); margin: 4px 2px; flex-shrink: 0; }
     .dock-btn {
-      border: 1px solid rgba(148, 163, 184, 0.2); background: rgba(30, 41, 59, 0.78);
-      color: #e2e8f0; font-size: 11.5px; font-weight: 600; padding: 7px 11px;
+      border: 1px solid rgba(148, 163, 184, 0.2); background: rgba(30, 41, 59, 0.76);
+      color: #e2e8f0; font-size: 11.5px; font-weight: 600; padding: 7px 10.5px;
       border-radius: 10px; cursor: pointer; white-space: nowrap; transition: all 0.16s;
     }
     .dock-btn:hover, .dock-btn.active {
-      background: rgba(56, 189, 248, 0.24); border-color: rgba(56, 189, 248, 0.7); color: #fff;
+      background: rgba(56, 189, 248, 0.24); border-color: rgba(56, 189, 248, 0.72); color: #fff;
     }
-    .dock-btn.soc { background: rgba(6, 78, 59, 0.65); border-color: rgba(16, 185, 129, 0.45); color: #a7f3d0; }
-    .dock-btn.soc:hover { background: rgba(16, 185, 129, 0.35); color: #fff; }
-    .dock-btn.accent { background: linear-gradient(135deg, #d97706, #b45309); border-color: rgba(251, 191, 36, 0.55); color: #fff; }
+    .dock-btn.lab { background: rgba(76, 29, 149, 0.55); border-color: rgba(167, 139, 250, 0.48); color: #ddd6fe; }
+    .dock-btn.lab:hover { background: rgba(124, 58, 237, 0.45); color: #fff; }
+    .dock-btn.calc { background: rgba(6, 78, 59, 0.62); border-color: rgba(16, 185, 129, 0.48); color: #a7f3d0; }
+    .dock-btn.calc:hover { background: rgba(16, 185, 129, 0.35); color: #fff; }
+    .dock-btn.accent { background: linear-gradient(135deg, #d97706, #92400e); border-color: rgba(251, 191, 36, 0.6); color: #fff; }
 
+    /* Agent Labels & Speech Bubbles */
     #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
     .agent-tag { position: absolute; transform: translate(-50%, -100%); text-align: center; transition: opacity 0.2s; }
     .agent-name {
       display: inline-flex; align-items: center; gap: 5px;
-      background: rgba(11, 18, 34, 0.86); border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(9, 15, 29, 0.88); border: 1px solid rgba(148, 163, 184, 0.34);
       color: #f8fafc; font-size: 10.5px; font-weight: 600; padding: 2.5px 7.5px;
-      border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
     }
     .role-dot { width: 6.5px; height: 6.5px; border-radius: 50%; display: inline-block; }
     .speech-bubble {
-      margin-bottom: 5px; max-width: 245px; min-width: 115px;
+      margin-bottom: 5px; max-width: 248px; min-width: 115px;
       background: rgba(255, 255, 255, 0.96); color: #0f172a;
       font-size: 11.5px; line-height: 1.45; font-weight: 500;
       padding: 7px 10px; border-radius: 11px; text-align: left;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
       position: relative; opacity: 0; transform: translateY(6px) scale(0.95);
       transition: all 0.24s ease; pointer-events: none;
     }
@@ -116,39 +130,41 @@
     }
     .speech-bubble.alert-bubble::after { border-color: #fef3c7 transparent transparent transparent; }
 
+    /* Right Boss Workbench Drawer */
     .drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; width: min(470px, 94vw);
-      background: rgba(11, 18, 34, 0.96); backdrop-filter: blur(22px);
-      border-left: 1px solid rgba(148, 163, 184, 0.24);
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(500px, 95vw);
+      background: rgba(9, 15, 29, 0.96); backdrop-filter: blur(24px);
+      border-left: 1px solid rgba(212, 163, 72, 0.28);
       z-index: 40; transform: translateX(102%); transition: transform 0.28s cubic-bezier(.22,.8,.36,1);
-      display: flex; flex-direction: column; box-shadow: -14px 0 42px rgba(0, 0, 0, 0.6);
+      display: flex; flex-direction: column; box-shadow: -16px 0 48px rgba(0, 0, 0, 0.65);
     }
     .drawer.open { transform: translateX(0); }
     .drawer-head {
-      padding: 15px 18px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 14px 18px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .drawer-head h2 { font-size: 15.5px; font-weight: 700; color: #f8fafc; }
-    .drawer-tabs { display: flex; gap: 6px; padding: 10px 18px 0; }
+    .drawer-head h2 { font-size: 15.5px; font-weight: 700; color: #fef3c7; }
+    .drawer-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 10px 16px 0; }
     .dtab {
-      flex: 1; padding: 7px 10px; border-radius: 9px; font-size: 12px; font-weight: 700;
+      padding: 7px 6px; border-radius: 9px; font-size: 11.5px; font-weight: 700;
       border: 1px solid rgba(148, 163, 184, 0.2); background: rgba(30, 41, 59, 0.55);
-      color: #94a3b8; cursor: pointer;
+      color: #94a3b8; cursor: pointer; text-align: center; transition: all 0.15s;
     }
-    .dtab.active { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; color: #f8fafc; }
+    .dtab.active { background: rgba(217, 119, 6, 0.24); border-color: #fbbf24; color: #fef3c7; }
     .close-btn {
       width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.25);
       background: rgba(30,41,59,0.8); color: #e2e8f0; cursor: pointer; font-size: 15px;
     }
-    .drawer-body { flex: 1; overflow-y: auto; padding: 14px 18px 28px; user-select: text; -webkit-user-select: text; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px 16px 32px; user-select: text; -webkit-user-select: text; }
     .chart-preview { width: 100%; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.22); cursor: zoom-in; background: #080d1a; display: block; }
-    .section-box { margin-top: 12px; background: rgba(30, 41, 59, 0.55); border: 1px solid rgba(148, 163, 184, 0.15); border-radius: 12px; padding: 12px 14px; }
-    .section-title { font-size: 12px; font-weight: 700; color: #38bdf8; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-    .section-text { font-size: 13px; line-height: 1.6; color: #e2e8f0; }
+    .section-box { margin-top: 12px; background: rgba(23, 33, 52, 0.65); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 12px; padding: 12px 14px; }
+    .section-title { font-size: 12px; font-weight: 700; color: #38bdf8; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .section-text { font-size: 12.8px; line-height: 1.62; color: #e2e8f0; }
     .trade-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    .kv { background: rgba(11, 18, 34, 0.75); padding: 8px 10px; border-radius: 8px; }
-    .kv .k { font-size: 11px; color: #94a3b8; }
-    .kv .v { font-size: 13.5px; font-weight: 700; margin-top: 2px; color: #f8fafc; }
+    .trade-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+    .kv { background: rgba(9, 15, 29, 0.78); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.1); }
+    .kv .k { font-size: 10.5px; color: #94a3b8; }
+    .kv .v { font-size: 13.5px; font-weight: 700; margin-top: 2px; color: #f8fafc; font-variant-numeric: tabular-nums; }
     .check-row {
       display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
       padding: 9px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.16); font-size: 12.5px;
@@ -158,17 +174,41 @@
     .tag-warn { color: #fbbf24; font-weight: 700; white-space: nowrap; }
     .tag-err { color: #f87171; font-weight: 700; white-space: nowrap; }
     .mini-btn {
-      padding: 4px 10px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+      padding: 5px 10px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
       border: 1px solid rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.16); color: #bae6fd;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
     }
-    .history-item { padding: 8px 10px; border-radius: 8px; background: rgba(11, 18, 34, 0.65); margin-bottom: 8px; font-size: 12px; border: 1px solid rgba(148, 163, 184, 0.12); }
+    .mini-btn.gold { border-color: rgba(251, 191, 36, 0.6); background: rgba(217, 119, 6, 0.25); color: #fef3c7; }
+    .action-btn {
+      width: 100%; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      cursor: pointer; border: 1px solid rgba(251, 191, 36, 0.55);
+      background: linear-gradient(135deg, #d97706, #b45309); color: #fff; margin-top: 10px;
+    }
+    .action-btn.purple { border-color: rgba(167, 139, 250, 0.6); background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .field label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 7px 9px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      background: rgba(9, 15, 29, 0.9); border: 1px solid rgba(148, 163, 184, 0.28); color: #f8fafc;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: #fbbf24; }
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .preset-chip {
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer;
+      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.28); color: #cbd5e1;
+    }
+    .preset-chip.active, .preset-chip:hover { border-color: #a78bfa; background: rgba(124, 58, 237, 0.35); color: #fff; }
+    .bt-canvas { width: 100%; height: 175px; border-radius: 10px; background: #070d1a; border: 1px solid rgba(167, 139, 250, 0.3); display: block; }
+    .history-item { padding: 8px 10px; border-radius: 8px; background: rgba(9, 15, 29, 0.72); margin-bottom: 7px; font-size: 12px; border: 1px solid rgba(148, 163, 184, 0.12); }
     .img-modal { position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, 0.92); display: none; align-items: center; justify-content: center; padding: 16px; }
     .img-modal.open { display: flex; }
     .img-modal img { max-width: 96vw; max-height: 92vh; border-radius: 10px; border: 1px solid rgba(148,163,184,0.3); }
 
-    @media (max-width: 680px) {
+    @media (max-width: 720px) {
       .price-main { font-size: 16px; }
-      .phase-pill { top: auto; bottom: 68px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; }
+      .session-chip { display: none; }
+      .phase-pill { top: auto; bottom: 68px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; max-width: 94vw; overflow: hidden; text-overflow: ellipsis; }
       .speech-bubble { max-width: 190px; font-size: 11px; padding: 6px 8px; }
     }
   </style>
@@ -179,12 +219,22 @@
   <div id="err-banner"></div>
 
   <div class="hud-top">
-    <div class="glass-card">
-      <div class="brand-row">
-        <span class="live-dot" id="live-dot"></span>
+    <div class="hud-left-group">
+      <div class="glass-card">
+        <div class="brand-row">
+          <span class="live-dot" id="live-dot"></span>
+          <div>
+            <div class="brand-title">GOLD AI CAPITAL · 摩天旗舰投研总部</div>
+            <div class="brand-sub" id="sub-status">正在连接云端投研数据...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card session-chip" id="hud-session-chip" title="全球黄金交易时段雷达">
+        <span style="font-size:15px;">🌍</span>
         <div>
-          <div class="brand-title">GOLD AI CAPITAL · 旗舰 3D 投研总部</div>
-          <div class="brand-sub" id="sub-status">正在连接云端投研数据...</div>
+          <div class="sec-label" id="hud-session-name">全球盘口检测中</div>
+          <div class="sec-sub" id="hud-session-sub">MYT 实时流动性</div>
         </div>
       </div>
     </div>
@@ -198,7 +248,7 @@
         </div>
       </div>
 
-      <div class="glass-card ticker-box">
+      <div class="glass-card ticker-box" id="hud-ticker-box" title="点击查看黄金投研报告">
         <div>
           <div style="font-size:10px;color:#94a3b8;letter-spacing:0.6px;">XAU / USD</div>
           <div class="price-main" id="hud-price">--.--</div>
@@ -208,28 +258,34 @@
     </div>
   </div>
 
-  <div class="phase-pill" id="phase-pill">💼 7 人旗舰投研团队 24h 云端运转中 · 点击任意员工或大屏查看报告</div>
+  <div class="phase-pill" id="phase-pill">💼 8 人自主投研团队日常办公中 · 员工会自主协作交流，点击任意员工获取专属协助</div>
 
   <div class="hud-bottom">
-    <button class="dock-btn active" data-cam="overview">🏢 全景</button>
+    <button class="dock-btn active" data-cam="overview">🏙️ 全景</button>
+    <button class="dock-btn" data-cam="trading">💻 交易厅</button>
+    <button class="dock-btn" data-cam="backtest">🔬 回测室</button>
     <button class="dock-btn" data-cam="soc">🛡️ 网安机房</button>
-    <button class="dock-btn" data-cam="trading">💻 交易大厅</button>
-    <button class="dock-btn" data-cam="meeting">📊 战略会议室</button>
-    <button class="dock-btn" data-cam="boss">👑 老板总裁区</button>
-    <button class="dock-btn" data-cam="pantry">☕ 茶水吧</button>
-    <button class="dock-btn" id="btn-trigger-meeting">▶ 全员开会</button>
-    <button class="dock-btn soc" id="btn-open-soc">🛡️ 系统体检</button>
-    <button class="dock-btn accent" id="btn-open-report">📋 投研报告</button>
+    <button class="dock-btn" data-cam="meeting">📊 会议室</button>
+    <button class="dock-btn" data-cam="boss">👑 总裁套房</button>
+    <button class="dock-btn" data-cam="pantry">☕ 咖啡吧</button>
+    <div class="dock-sep"></div>
+    <button class="dock-btn" id="btn-theme">🌙 氛围</button>
+    <button class="dock-btn" id="btn-trigger-meeting">▶ 召集开会</button>
+    <button class="dock-btn lab" id="btn-open-bt">📈 回测数据</button>
+    <button class="dock-btn calc" id="btn-open-calc">🧮 算仓位</button>
+    <button class="dock-btn accent" id="btn-open-report">📋 老板工作台</button>
   </div>
 
   <aside class="drawer" id="report-drawer">
     <div class="drawer-head">
-      <h2 id="drawer-title">📊 GOLD AI 总部面板</h2>
+      <h2 id="drawer-title">👑 老板投研工作台</h2>
       <button class="close-btn" id="btn-close-drawer">✕</button>
     </div>
     <div class="drawer-tabs">
-      <button class="dtab active" id="tab-trade">📊 黄金投研报告</button>
-      <button class="dtab" id="tab-sec">🛡️ 网安与 GitHub 监控</button>
+      <button class="dtab active" id="tab-trade">📊 投研</button>
+      <button class="dtab" id="tab-backtest">📈 回测</button>
+      <button class="dtab" id="tab-calc">🧮 仓位</button>
+      <button class="dtab" id="tab-sec">🛡️ 运维</button>
     </div>
     <div class="drawer-body" id="drawer-content"></div>
   </aside>
@@ -252,11 +308,11 @@
       return;
     }
 
+    // ==================== CORE STATE ====================
     const FALLBACK_STATE = {
       symbol: "XAU/USD",
       market_open: true,
       last_updated_myt: "连接中...",
-      last_heartbeat_myt: "连接中...",
       price: 2652.40,
       confluence: { score: 0, max_score: 12, label: "同步中" },
       timeframes: {
@@ -272,13 +328,14 @@
         tech_summary: "-", invalidation: "-", veto_reasons: [], warnings: [],
         model_used: "gemini-3-flash-preview", latency_ms: 0, telegram: { skipped_quiet_mode: true },
         dialogue: [
-          { role: "chartist", text: "刚核对完 D1/H4/H1 实盘结构，准备汇报最新支撑阻力位。" },
-          { role: "macro", text: "美元宏观日历与黄金头条已同步，当前避险情绪平稳。" },
-          { role: "quant", text: "Twelve Data K 线序列与 EMA/RSI/ATR 指标校对完毕，零缺失。" },
-          { role: "strategist", text: "综合各周期结构，严格按高盈亏比纪律决定是否开仓。" },
-          { role: "risk", text: "风控卫士已复核 R:R 与冷却期，不达标绝不轻易放行。" },
-          { role: "security", text: "GitHub Actions 云端任务、金价刷新与加密链路巡检完毕，全线健康！" },
-          { role: "exec", text: "收到各位汇报！如有合格开单机会我将第一时间送达老板手机。" }
+          { role: "chartist", text: "刚核对完 D1/H4/H1 实盘结构，支撑阻力位已标好。" },
+          { role: "macro", text: "美元高危日历与黄金宏观新闻已同步。" },
+          { role: "quant", text: "Twelve Data 多周期 K 线和指标序列校验零缺失。" },
+          { role: "backtest", text: "历史信号统计与策略回测资金曲线已刷新，胜率与回撤受控。" },
+          { role: "strategist", text: "严格执行高盈亏比顺势纪律，只挑确定性高的结构。" },
+          { role: "risk", text: "风控与手数计算模型待命，随时帮老板测算精准下单仓位。" },
+          { role: "security", text: "GitHub Actions 云端任务、金价刷新与加密链路全部健康！" },
+          { role: "exec", text: "老板好！8 人团队已就位，有明确开单机会第一时间推到您手机。" }
         ]
       },
       history: [],
@@ -288,22 +345,199 @@
     let officeState = FALLBACK_STATE;
     let activeTab = "trade";
     let drawerFocusRole = null;
+    let lastKnownMeetingId = null;
 
+    // ==================== GLOBAL GOLD SESSION RADAR (MYT / UTC+8) ====================
+    function getGoldSessionInfo() {
+      const now = new Date(Date.now() + 8 * 3600 * 1000);
+      const wd = now.getUTCDay();
+      const hr = now.getUTCHours();
+      const mn = now.getUTCMinutes();
+      const p = n => String(n).padStart(2, "0");
+      const timeStr = `${p(hr)}:${p(mn)} MYT`;
+      if (wd === 0 || (wd === 6 && hr >= 5) || (wd === 1 && hr < 6)) {
+        return { name: "🌙 周末休市复盘期", sub: `${timeStr} · 适合做回测与计划`, active: false, level: "休市" };
+      }
+      if (hr >= 20 && hr < 24) {
+        return { name: "🔥 欧美重叠黄金爆发期", sub: `${timeStr} · 流动性最高 / 易出趋势`, active: true, level: "极高" };
+      }
+      if (hr >= 15 && hr < 20) {
+        return { name: "🇬🇧 伦敦欧盘主力时段", sub: `${timeStr} · 突破行情高发`, active: true, level: "高" };
+      }
+      if (hr >= 0 && hr < 5) {
+        return { name: "🇺🇸 纽约美盘尾段", sub: `${timeStr} · 留意获利了结与收线`, active: true, level: "中高" };
+      }
+      return { name: "🌏 亚洲盘蓄势时段", sub: `${timeStr} · 偏震荡整理 / 少追单`, active: true, level: "中低" };
+    }
+
+    function updateSessionHUD() {
+      const s = getGoldSessionInfo();
+      document.getElementById("hud-session-name").textContent = s.name;
+      document.getElementById("hud-session-sub").textContent = s.sub;
+    }
+
+    // ==================== BACKTEST ENGINE (DR. LIAM) ====================
+    const BT_PRESETS = {
+      h4_pullback: { label: "H4 顺势回踩（推荐）", capital: 10000, riskPct: 1.0, winRate: 48, rr: 2.0, trades: 120, seed: 42 },
+      london_brk:  { label: "伦敦盘突破策略",     capital: 10000, riskPct: 1.5, winRate: 43, rr: 2.3, trades: 120, seed: 77 },
+      sniper_rr:   { label: "高盈亏比狙击 2.5R",   capital: 10000, riskPct: 1.0, winRate: 39, rr: 2.5, trades: 120, seed: 108 },
+      steady_swing:{ label: "稳健波段 1.6R",       capital: 10000, riskPct: 1.0, winRate: 54, rr: 1.6, trades: 120, seed: 19 }
+    };
+    const btConfig = { preset: "h4_pullback", capital: 10000, riskPct: 1.0, winRate: 48, rr: 2.0, trades: 120, seed: 42 };
+    let btResult = null;
+
+    function seededRandom(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function () {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    function runBacktestSimulation() {
+      const rand = seededRandom(btConfig.seed);
+      const cap0 = Math.max(100, Number(btConfig.capital) || 10000);
+      const riskPct = Math.min(10, Math.max(0.2, Number(btConfig.riskPct) || 1.0));
+      const pWin = Math.min(85, Math.max(15, Number(btConfig.winRate) || 48)) / 100;
+      const rr = Math.min(6, Math.max(0.8, Number(btConfig.rr) || 2.0));
+      const n = Math.min(300, Math.max(20, Math.round(Number(btConfig.trades) || 120)));
+
+      let equity = cap0, peak = cap0, maxDD = 0, wins = 0, grossWin = 0, grossLoss = 0, maxLoseStreak = 0, curLose = 0;
+      const curve = [cap0];
+      for (let i = 0; i < n; i++) {
+        const riskAmt = equity * (riskPct / 100);
+        const spreadCost = riskAmt * 0.04;
+        if (rand() < pWin) {
+          const pnl = riskAmt * rr - spreadCost;
+          equity += pnl; wins++; grossWin += pnl; curLose = 0;
+        } else {
+          const loss = riskAmt + spreadCost;
+          equity -= loss; grossLoss += loss; curLose++;
+          if (curLose > maxLoseStreak) maxLoseStreak = curLose;
+        }
+        if (equity > peak) peak = equity;
+        const dd = peak > 0 ? ((peak - equity) / peak) * 100 : 0;
+        if (dd > maxDD) maxDD = dd;
+        curve.push(Math.max(0, equity));
+      }
+      const netProfit = equity - cap0;
+      const retPct = (netProfit / cap0) * 100;
+      const pf = grossLoss > 0 ? (grossWin / grossLoss) : 9.99;
+      const expectancyR = pWin * rr - (1 - pWin) * 1.0 - 0.04;
+      const kellyPct = Math.max(0, ((pWin * rr - (1 - pWin)) / rr) * 100);
+      const safeRisk = Math.min(2.0, Math.max(0.5, Number((kellyPct * 0.25).toFixed(2))));
+
+      btResult = { cap0, equity, netProfit, retPct, maxDD, wins, losses: n - wins, actualWR: (wins / n) * 100, pf, expectancyR, maxLoseStreak, safeRisk, curve };
+      refreshBacktestWallCanvas();
+      return btResult;
+    }
+
+    function drawEquityCanvas(canvas, res, compact) {
+      if (!canvas || !res) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.fillStyle = "#070d1a"; ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)"; ctx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) {
+        const y = (h / 4) * i;
+        ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(w - 12, y); ctx.stroke();
+      }
+      const pts = res.curve;
+      const minV = Math.min.apply(null, pts) * 0.985;
+      const maxV = Math.max.apply(null, pts) * 1.015;
+      const span = Math.max(1, maxV - minV);
+      const padL = compact ? 14 : 18, padR = 14, padT = compact ? 42 : 20, padB = 18;
+      const gw = w - padL - padR, gh = h - padT - padB;
+
+      const baseY = padT + gh - ((res.cap0 - minV) / span) * gh;
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, baseY); ctx.lineTo(w - padR, baseY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const lineCol = res.netProfit >= 0 ? "#34d399" : "#f87171";
+      const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
+      grad.addColorStop(0, res.netProfit >= 0 ? "rgba(16, 185, 129, 0.34)" : "rgba(239, 68, 68, 0.34)");
+      grad.addColorStop(1, "rgba(7, 13, 26, 0.0)");
+
+      ctx.beginPath();
+      pts.forEach((v, idx) => {
+        const x = padL + (idx / (pts.length - 1)) * gw;
+        const y = padT + gh - ((v - minV) / span) * gh;
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = lineCol; ctx.lineWidth = compact ? 3 : 2.4; ctx.stroke();
+      ctx.lineTo(padL + gw, padT + gh); ctx.lineTo(padL, padT + gh); ctx.closePath();
+      ctx.fillStyle = grad; ctx.fill();
+
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 11.5px sans-serif";
+      ctx.fillText(`起点 $${Math.round(res.cap0).toLocaleString()}`, padL, h - 5);
+      ctx.fillStyle = lineCol; ctx.textAlign = "right";
+      ctx.fillText(`终点 $${Math.round(res.equity).toLocaleString()} (${res.retPct >= 0 ? "+" : ""}${res.retPct.toFixed(1)}%)`, w - padR, h - 5);
+      ctx.textAlign = "left";
+    }
+
+    function computeRealHistoryStats() {
+      const hist = officeState.history || [];
+      const curPrice = Number(officeState.price || 0);
+      let buys = 0, sells = 0, waits = 0, approved = 0, vetoed = 0;
+      const tracked = [];
+      hist.forEach(h => {
+        const a = (h.action || "WAIT").toUpperCase();
+        const d = (h.decision || "WATCH").toUpperCase();
+        if (a === "BUY") buys++; else if (a === "SELL") sells++; else waits++;
+        if (d === "APPROVED") approved++; else if (d === "VETOED") vetoed++;
+        if (h.setup && (a === "BUY" || a === "SELL")) {
+          const entryMid = (Number(h.setup.entry_low || 0) + Number(h.setup.entry_high || 0)) / 2;
+          const sl = Number(h.setup.sl || 0), tp1 = Number(h.setup.tp1 || 0);
+          let status = "跟踪中", pnlPts = 0;
+          if (entryMid > 0 && curPrice > 0) {
+            pnlPts = a === "BUY" ? (curPrice - entryMid) : (entryMid - curPrice);
+            if (a === "BUY") {
+              if (tp1 && curPrice >= tp1) status = "✅ 已达 TP1";
+              else if (sl && curPrice <= sl) status = "❌ 触及止损";
+              else status = pnlPts >= 0 ? `📈 浮盈 +$${pnlPts.toFixed(1)}` : `📉 浮亏 $${pnlPts.toFixed(1)}`;
+            } else {
+              if (tp1 && curPrice <= tp1) status = "✅ 已达 TP1";
+              else if (sl && curPrice >= sl) status = "❌ 触及止损";
+              else status = pnlPts >= 0 ? `📈 浮盈 +$${pnlPts.toFixed(1)}` : `📉 浮亏 $${pnlPts.toFixed(1)}`;
+            }
+          }
+          tracked.push({ id: h.meeting_id, time: h.time_myt, action: a, decision: d, entryMid, sl, tp1, status });
+        }
+      });
+      return { total: hist.length, buys, sells, waits, approved, vetoed, tracked };
+    }
+
+    // ==================== POSITION & LOT CALCULATOR (CHLOE) ====================
+    const calcState = { balance: 10000, riskPct: 1.0, direction: "BUY", entry: 2652.0, sl: 2640.0, tp: 2676.0 };
+
+    function prefillCalcFromSignal() {
+      const sp = officeState.latest && officeState.latest.setup;
+      const cur = Number(officeState.price || 2652);
+      const atr = Number((officeState.timeframes && officeState.timeframes.H1 && officeState.timeframes.H1.atr14) || 8);
+      if (sp && sp.entry_low && sp.sl) {
+        calcState.direction = (sp.direction || "BUY").toUpperCase();
+        calcState.entry = Number(((Number(sp.entry_low) + Number(sp.entry_high)) / 2).toFixed(2));
+        calcState.sl = Number(Number(sp.sl).toFixed(2));
+        calcState.tp = Number(Number(sp.tp1 || sp.tp2 || (calcState.entry + atr * 2)).toFixed(2));
+      } else {
+        calcState.direction = "BUY";
+        calcState.entry = Number(cur.toFixed(2));
+        calcState.sl = Number((cur - Math.max(6, atr * 1.5)).toFixed(2));
+        calcState.tp = Number((cur + Math.max(12, atr * 3.0)).toFixed(2));
+      }
+    }
+
+    // ==================== CYBERSECURITY & GITHUB MONITOR (NOAH) ====================
     const securityReport = {
-      overall: "OK",
-      repoSlug: null,
-      checkedAtMyt: "-",
-      ghRuns: [],
-      ghStatus: "CHECKING",
-      ghSummary: "正在连接 GitHub API 检测云端工作流...",
-      priceFreshStatus: "OK",
-      priceFreshSummary: "等待核验价格更新时间...",
-      priceAgeMin: null,
-      pipelineStatus: "OK",
-      pipelineSummary: "等待核验 AI 模型与链路延迟...",
-      tgSummary: "等待核验推送通道...",
-      secStatus: "OK",
-      secSummary: "HTTPS 加密与零明文密钥检测中..."
+      overall: "OK", repoSlug: null, checkedAtMyt: "-", ghRuns: [],
+      ghStatus: "CHECKING", ghSummary: "正在连接 GitHub API 检测云端工作流...",
+      priceFreshStatus: "OK", priceFreshSummary: "等待核验价格更新时间...", priceAgeMin: null,
+      pipelineStatus: "OK", pipelineSummary: "等待核验 AI 模型与链路延迟...",
+      tgSummary: "等待核验推送通道...", secStatus: "OK", secSummary: "HTTPS 加密与零明文密钥检测中..."
     };
 
     function detectGithubRepo() {
@@ -323,23 +557,14 @@
       return `${myt.getUTCFullYear()}-${p(myt.getUTCMonth()+1)}-${p(myt.getUTCDate())} ${p(myt.getUTCHours())}:${p(myt.getUTCMinutes())}`;
     }
 
-    function isWeekdayGoldOpenNow() {
-      const myt = new Date(Date.now() + 8 * 3600 * 1000);
-      const wd = myt.getUTCDay();
-      const hr = myt.getUTCHours();
-      if (wd === 6 && hr >= 5) return false;
-      if (wd === 0) return false;
-      if (wd === 1 && hr < 6) return false;
-      return true;
-    }
-
     async function runSecurityAudit() {
       securityReport.checkedAtMyt = fmtMytDate(new Date());
       securityReport.repoSlug = detectGithubRepo();
 
       const latest = officeState.latest || {};
       const lastTs = Number(latest.ts || officeState.last_bar_ts || 0);
-      const marketOpen = isWeekdayGoldOpenNow() && officeState.market_open !== false;
+      const sess = getGoldSessionInfo();
+      const marketOpen = sess.active && officeState.market_open !== false;
       if (!lastTs) {
         securityReport.priceFreshStatus = "WARN";
         securityReport.priceFreshSummary = "尚未读取到历史时间戳（可能还未跑过云端分析）";
@@ -348,13 +573,13 @@
         securityReport.priceAgeMin = ageMin;
         if (!marketOpen) {
           securityReport.priceFreshStatus = "CLOSED";
-          securityReport.priceFreshSummary = `周末黄金休市中，价格锁定在收盘价（${officeState.last_updated_myt || "-"}），周一 08:02 MYT 自动恢复同步。`;
+          securityReport.priceFreshSummary = `周末黄金休市中，价格锁定在收盘价（${officeState.last_updated_myt || "-"}），周一开市自动恢复同步。`;
         } else if (ageMin <= 95) {
           securityReport.priceFreshStatus = "OK";
           securityReport.priceFreshSummary = `价格同步正常：距离上次云端刷新仅 ${ageMin} 分钟（最新价 ${Number(officeState.price || 0).toFixed(2)}）。`;
         } else {
           securityReport.priceFreshStatus = "WARN";
-          securityReport.priceFreshSummary = `价格更新延迟！开市期间已 ${ageMin} 分钟未刷新，请检查 GitHub Actions 定时任务或 Twelve Data 额度。`;
+          securityReport.priceFreshSummary = `价格更新延迟！开市期间已 ${ageMin} 分钟未刷新，请检查 GitHub Actions 定时任务或行情额度。`;
         }
       }
 
@@ -364,7 +589,7 @@
 
       const tg = latest.telegram || {};
       if (tg.photo_ok && tg.text_ok) securityReport.tgSummary = "最近一次图文推送成功送达老板 Telegram ✅";
-      else if (tg.skipped_quiet_mode) securityReport.tgSummary = "安静模式保护中（本轮观望未打扰手机，推送通道待命）";
+      else if (tg.skipped_quiet_mode) securityReport.tgSummary = "安静模式保护中（本轮观望未打扰手机，有合格机会立刻推送）";
       else securityReport.tgSummary = "等待下次有效开单信号触发推送";
 
       const rawStr = JSON.stringify(officeState);
@@ -373,52 +598,48 @@
       securityReport.secStatus = leaked ? "ERR" : (isHttps ? "OK" : "WARN");
       securityReport.secSummary = leaked
         ? "高危警报：检测到状态文件中疑似存在明文密钥，请立即检查仓库！"
-        : (isHttps ? "HTTPS 传输加密正常 · 公开 JSON 零密钥泄露 · GitHub Secrets 隔离完好" : "当前为本地预览环境；部署到 GitHub Pages 后自动启用 HTTPS");
+        : (isHttps ? "HTTPS 传输加密正常 · 公开 JSON 零密钥泄露 · GitHub Secrets 隔离完好" : "本地预览模式；通过 GitHub Pages 访问自动启用 HTTPS");
 
       if (securityReport.repoSlug) {
         try {
-          const resp = await fetch(`https://api.github.com/repos/${securityReport.repoSlug}/actions/runs?per_page=4`, {
+          const resp = await fetch(`https://api.github.com/repos/${securityReport.repoSlug}/actions/runs?per_page=5`, {
             headers: { "Accept": "application/vnd.github+json" },
             cache: "no-store"
           });
           if (resp.ok) {
             const data = await resp.json();
             const runs = (data.workflow_runs || []).map(r => ({
-              name: r.name || "Workflow",
-              status: r.status,
-              conclusion: r.conclusion || "running",
-              event: r.event,
-              myt: fmtMytDate(new Date(r.updated_at || r.created_at)),
-              url: r.html_url
+              name: r.name || "Workflow", status: r.status, conclusion: r.conclusion || "running",
+              event: r.event, myt: fmtMytDate(new Date(r.updated_at || r.created_at)), url: r.html_url
             }));
             securityReport.ghRuns = runs;
             if (!runs.length) {
               securityReport.ghStatus = "WARN";
-              securityReport.ghSummary = "暂未查到 Actions 运行记录，请先手动执行一次 Run workflow。";
+              securityReport.ghSummary = "暂未查到 Actions 运行记录，可点下方快捷入口手动跑一次。";
             } else {
-              const latestRun = runs[0];
-              if (latestRun.status === "in_progress" || latestRun.status === "queued") {
+              const lr = runs[0];
+              if (lr.status === "in_progress" || lr.status === "queued") {
                 securityReport.ghStatus = "RUNNING";
-                securityReport.ghSummary = `云端正在实时拉取行情与看图分析中（${latestRun.myt} MYT）...`;
-              } else if (latestRun.conclusion === "success") {
+                securityReport.ghSummary = `云端正在实时拉取行情与看图分析中（${lr.myt} MYT）...`;
+              } else if (lr.conclusion === "success") {
                 securityReport.ghStatus = "OK";
-                securityReport.ghSummary = `GitHub Actions 运转健康：最近一次任务成功（${latestRun.myt} MYT，触发方式：${latestRun.event}）。`;
+                securityReport.ghSummary = `GitHub Actions 运转健康：最近任务成功（${lr.myt} MYT · ${lr.event}）。`;
               } else {
                 securityReport.ghStatus = "ERR";
-                securityReport.ghSummary = `警报！GitHub Actions 最近一次任务异常（状态：${latestRun.conclusion}，时间：${latestRun.myt} MYT）！`;
+                securityReport.ghSummary = `警报！GitHub Actions 最近任务异常（${lr.conclusion} · ${lr.myt} MYT）！`;
               }
             }
           } else {
             securityReport.ghStatus = "UNKNOWN";
-            securityReport.ghSummary = `GitHub API 暂时限流或不可访问（HTTP ${resp.status}），稍后自动重试。`;
+            securityReport.ghSummary = `GitHub API 暂时限流（HTTP ${resp.status}），稍后自动重试。`;
           }
         } catch (err) {
           securityReport.ghStatus = "UNKNOWN";
-          securityReport.ghSummary = "无法直连 GitHub API（请检查网络），本地数据巡检照常生效。";
+          securityReport.ghSummary = "无法直连 GitHub API，本地数据巡检照常生效。";
         }
       } else {
         securityReport.ghStatus = "UNKNOWN";
-        securityReport.ghSummary = "通过 GitHub Pages 网址打开后，Noah 会自动直连监测你的 GitHub Actions 任务日志。";
+        securityReport.ghSummary = "通过 GitHub Pages 网址打开后，Noah 自动直连监测你的 GitHub Actions。";
       }
 
       if (securityReport.ghStatus === "ERR" || securityReport.secStatus === "ERR") securityReport.overall = "ERR";
@@ -427,9 +648,7 @@
 
       updateSecurityHUD();
       refreshSocWallCanvas();
-      if (document.getElementById("report-drawer").classList.contains("open") && activeTab === "sec") {
-        renderDrawerContent();
-      }
+      if (document.getElementById("report-drawer").classList.contains("open") && activeTab === "sec") renderDrawerContent();
     }
 
     function updateSecurityHUD() {
@@ -437,25 +656,19 @@
       const lbl = document.getElementById("hud-sec-label");
       const sub = document.getElementById("hud-sec-sub");
       if (securityReport.overall === "ERR") {
-        dot.className = "sec-dot sec-err";
-        lbl.textContent = "🚨 网安警报：运行异常";
-        sub.textContent = "点此查看 GitHub 报错";
+        dot.className = "sec-dot sec-err"; lbl.textContent = "🚨 网安警报：运行异常"; sub.textContent = "点此查看 GitHub 报错";
       } else if (securityReport.overall === "WARN") {
-        dot.className = "sec-dot sec-warn";
-        lbl.textContent = "⚠️ 巡检预警：更新延迟";
-        sub.textContent = "点此查看金价新鲜度";
+        dot.className = "sec-dot sec-warn"; lbl.textContent = "⚠️ 巡检预警：更新延迟"; sub.textContent = "点此核查金价新鲜度";
       } else {
-        dot.className = "sec-dot sec-ok";
-        lbl.textContent = "🛡️ 系统安全 · 运转正常";
+        dot.className = "sec-dot sec-ok"; lbl.textContent = "🛡️ 系统安全 · 运转正常";
         sub.textContent = securityReport.ghStatus === "RUNNING" ? "GitHub 正在同步行情..." : `巡检 ${securityReport.checkedAtMyt.slice(11)}`;
       }
     }
 
-    // ==================== THREE.JS SCENE SETUP (30 x 22 LUXURY HQ) ====================
+    // ==================== THREE.JS ULTRA-LUXURY SKY HQ (38 x 28) ====================
     const wrap = document.getElementById("canvas-wrap");
     const scene = new THREE.Scene();
 
-    // Safe helper (never uses Object.assign on read-only Mesh.position)
     function put(obj, x, y, z, shadow, parent) {
       obj.position.set(x, y, z);
       if (shadow) obj.castShadow = true;
@@ -463,15 +676,19 @@
       return obj;
     }
 
-    const klHour = (new Date().getUTCHours() + 8) % 24;
-    const isNight = klHour >= 19 || klHour < 6;
-    const isGolden = (klHour >= 6 && klHour < 9) || (klHour >= 17 && klHour < 19);
-    const bgHex = isNight ? 0x070c18 : (isGolden ? 0x1b2438 : 0x132036);
-    scene.background = new THREE.Color(bgHex);
-    scene.fog = new THREE.FogExp2(bgHex, 0.011);
+    const THEMES = {
+      night:  { bg: 0x060b16, hemiSky: 0x94a3b8, hemiInt: 0.72, sunCol: 0xdbeafe, sunInt: 0.58, label: "🌙 夜景" },
+      sunset: { bg: 0x1e1b2e, hemiSky: 0xfed7aa, hemiInt: 0.85, sunCol: 0xffb86c, sunInt: 0.98, label: "🌅 落日" },
+      day:    { bg: 0x162944, hemiSky: 0xf1f5f9, hemiInt: 1.02, sunCol: 0xfff8eb, sunInt: 1.12, label: "☀️ 白昼" }
+    };
+    const klHr = (new Date().getUTCHours() + 8) % 24;
+    let currentThemeKey = (klHr >= 19 || klHr < 6) ? "night" : ((klHr >= 17 || klHr < 9) ? "sunset" : "day");
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 180);
-    camera.position.set(0.5, 17.5, 22.5);
+    scene.background = new THREE.Color(THEMES[currentThemeKey].bg);
+    scene.fog = new THREE.FogExp2(THEMES[currentThemeKey].bg, 0.0085);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 220);
+    camera.position.set(0.5, 22.0, 29.0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -479,24 +696,25 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
     wrap.appendChild(renderer.domElement);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.maxPolarAngle = Math.PI / 2.1;
-    controls.minDistance = 5;
-    controls.maxDistance = 42;
+    controls.maxPolarAngle = Math.PI / 2.08;
+    controls.minDistance = 5.5;
+    controls.maxDistance = 56;
     controls.target.set(0, 1.2, -0.5);
 
     const CAM_PRESETS = {
-      overview: { pos: new THREE.Vector3(0.5, 17.5, 22.5),  target: new THREE.Vector3(0.0, 1.2, -0.5) },
-      soc:      { pos: new THREE.Vector3(-4.5, 6.2, 2.5),   target: new THREE.Vector3(-10.2, 1.6, -6.8) },
-      trading:  { pos: new THREE.Vector3(-4.6, 6.8, 13.8),  target: new THREE.Vector3(-4.6, 1.2, 4.2) },
-      meeting:  { pos: new THREE.Vector3(3.2, 6.2, 4.2),    target: new THREE.Vector3(9.2, 1.6, -6.2) },
-      boss:     { pos: new THREE.Vector3(4.5, 6.2, 13.5),   target: new THREE.Vector3(9.8, 1.2, 5.2) },
-      pantry:   { pos: new THREE.Vector3(-6.2, 5.5, 11.8),  target: new THREE.Vector3(-12.4, 1.2, 4.8) }
+      overview: { pos: new THREE.Vector3(0.5, 22.0, 29.0),  target: new THREE.Vector3(0.0, 1.2, -0.5) },
+      trading:  { pos: new THREE.Vector3(-3.0, 8.2, 18.5),  target: new THREE.Vector3(-3.0, 1.2, 6.8) },
+      backtest: { pos: new THREE.Vector3(-0.6, 6.8, 3.2),   target: new THREE.Vector3(-0.6, 1.8, -8.5) },
+      soc:      { pos: new THREE.Vector3(-6.2, 7.0, 3.0),   target: new THREE.Vector3(-12.6, 1.8, -8.5) },
+      meeting:  { pos: new THREE.Vector3(5.6, 7.2, 3.5),    target: new THREE.Vector3(12.2, 1.8, -8.2) },
+      boss:     { pos: new THREE.Vector3(6.8, 7.2, 17.5),   target: new THREE.Vector3(13.2, 1.4, 7.0) },
+      pantry:   { pos: new THREE.Vector3(-8.5, 6.4, 15.8),  target: new THREE.Vector3(-15.5, 1.2, 7.6) }
     };
     let camLerp = null;
     function focusCamera(name) {
@@ -508,176 +726,205 @@
     controls.addEventListener("start", () => { camLerp = null; });
 
     // Lighting
-    scene.add(new THREE.HemisphereLight(isNight ? 0x94a3b8 : 0xe2e8f0, 0x1e293b, isNight ? 0.72 : 0.95));
-    const sun = new THREE.DirectionalLight(isGolden ? 0xffd7a8 : 0xfff8eb, isNight ? 0.65 : 1.05);
-    sun.position.set(18, 25, 16);
+    const hemiLight = new THREE.HemisphereLight(THEMES[currentThemeKey].hemiSky, 0x1e293b, THEMES[currentThemeKey].hemiInt);
+    scene.add(hemiLight);
+    const sun = new THREE.DirectionalLight(THEMES[currentThemeKey].sunCol, THEMES[currentThemeKey].sunInt);
+    sun.position.set(24, 32, 20);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
-    sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
+    sun.shadow.camera.left = -26; sun.shadow.camera.right = 26;
+    sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
     sun.shadow.bias = -0.0005;
     scene.add(sun);
 
-    const addLight = (col, int, dist, x, y, z) => { const l = new THREE.PointLight(col, int, dist, 1.45); l.position.set(x, y, z); scene.add(l); return l; };
-    const socLight = addLight(0x22d3ee, 1.05, 16, -10.0, 3.8, -6.6);
-    addLight(0xe0f2fe, 0.85, 18, -4.6, 4.0, 4.4);
-    addLight(0xfef3c7, 0.95, 18, 9.2, 3.9, -5.8);
-    addLight(0xfde68a, 0.95, 16, 9.6, 3.9, 5.4);
-    addLight(0xfed7aa, 0.9, 14, -12.2, 3.6, 4.8);
+    function applyTheme(key) {
+      currentThemeKey = key;
+      const t = THEMES[key];
+      scene.background.setHex(t.bg);
+      scene.fog.color.setHex(t.bg);
+      hemiLight.color.setHex(t.hemiSky);
+      hemiLight.intensity = t.hemiInt;
+      sun.color.setHex(t.sunCol);
+      sun.intensity = t.sunInt;
+      document.getElementById("btn-theme").textContent = t.label;
+    }
+    document.getElementById("btn-theme").textContent = THEMES[currentThemeKey].label;
 
-    // Procedural Textures
+    const addLight = (col, int, dist, x, y, z) => { const l = new THREE.PointLight(col, int, dist, 1.45); l.position.set(x, y, z); scene.add(l); return l; };
+    const socLight = addLight(0x22d3ee, 1.05, 18, -12.6, 4.3, -8.2);
+    addLight(0xa78bfa, 1.05, 18, -0.6, 4.3, -8.2);
+    addLight(0xfef3c7, 1.05, 20, 12.2, 4.3, -7.8);
+    addLight(0xe0f2fe, 0.92, 22, -3.0, 4.5, 6.8);
+    addLight(0xfde68a, 1.05, 18, 13.0, 4.3, 6.8);
+    addLight(0xfed7aa, 0.92, 16, -15.2, 4.0, 7.2);
+
+    // Procedural Luxury Textures
     function makeWoodTex() {
       const c = document.createElement("canvas"); c.width = 512; c.height = 512;
       const ctx = c.getContext("2d");
       for (let r = 0; r < 16; r++) {
-        const y = r * 32, sh = (r % 3 - 1) * 6;
-        ctx.fillStyle = `rgb(${132+sh},${98+sh},${66+sh})`; ctx.fillRect(0, y, 512, 31);
-        ctx.fillStyle = "rgba(30,18,8,0.24)"; ctx.fillRect(0, y + 31, 512, 1);
+        const y = r * 32, sh = (r % 3 - 1) * 7;
+        ctx.fillStyle = `rgb(${124+sh},${90+sh},${58+sh})`; ctx.fillRect(0, y, 512, 31);
+        ctx.fillStyle = "rgba(25,14,6,0.28)"; ctx.fillRect(0, y + 31, 512, 1);
         ctx.fillRect(((r * 197) % 440) + 30, y, 1, 32);
       }
-      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(7, 5); return t;
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 7); return t;
     }
-    function makeSocFloorTex() {
+    function makeGridFloorTex(bgHex, lineRgba) {
       const c = document.createElement("canvas"); c.width = 256; c.height = 256;
       const ctx = c.getContext("2d");
-      ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = "rgba(34, 211, 238, 0.16)"; ctx.lineWidth = 2;
+      ctx.fillStyle = bgHex; ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = lineRgba; ctx.lineWidth = 2;
       for (let i = 0; i <= 256; i += 64) {
         ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
       }
-      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 4); return t;
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 5); return t;
     }
-    function makeMarbleTex() {
+    function makeMarbleTex(repX, repY) {
       const c = document.createElement("canvas"); c.width = 256; c.height = 256;
-      const ctx = c.getContext("2d"); ctx.fillStyle = "#d8e0e8"; ctx.fillRect(0, 0, 256, 256);
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#dce3ec"; ctx.fillRect(0, 0, 256, 256);
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-        ctx.fillStyle = (i + j) % 2 === 0 ? "#e2e8f0" : "#cbd5e1"; ctx.fillRect(i * 64 + 1, j * 64 + 1, 62, 62);
+        ctx.fillStyle = (i + j) % 2 === 0 ? "#e6ecf3" : "#ced7e3"; ctx.fillRect(i * 64 + 1, j * 64 + 1, 62, 62);
       }
-      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 5); return t;
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repX || 4, repY || 4); return t;
     }
     function makeCarpetTex(hex) {
       const c = document.createElement("canvas"); c.width = 256; c.height = 256;
       const ctx = c.getContext("2d"); ctx.fillStyle = hex; ctx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 1800; i++) {
-        ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.06)";
+      for (let i = 0; i < 2000; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.07)";
         ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
       }
-      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); return t;
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 5); return t;
     }
 
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x212c3e, roughness: 0.78 });
-    const mullionMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.32, metalness: 0.78 });
-    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a348, roughness: 0.25, metalness: 0.85 });
-    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.14, roughness: 0.08, side: THREE.DoubleSide });
-    const frostedMat = new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.3, roughness: 0.4, side: THREE.DoubleSide });
-    const walnutMat = new THREE.MeshStandardMaterial({ color: 0x56351e, roughness: 0.32, metalness: 0.08 });
-    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.75 });
-    const marbleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2 });
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1b2436, roughness: 0.72 });
+    const mullionMat = new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.28, metalness: 0.82 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd9a84e, roughness: 0.22, metalness: 0.88 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.13, roughness: 0.08, side: THREE.DoubleSide });
+    const frostedMat = new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.28, roughness: 0.42, side: THREE.DoubleSide });
+    const walnutMat = new THREE.MeshStandardMaterial({ color: 0x52311a, roughness: 0.3, metalness: 0.08 });
+    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x182235, roughness: 0.32, metalness: 0.78 });
+    const marbleMat = new THREE.MeshStandardMaterial({ color: 0xe5ebf2, roughness: 0.18 });
 
-    // Base Slab & Zoned Floors (30 x 22)
-    const slab = put(new THREE.Mesh(new THREE.BoxGeometry(30.6, 0.45, 22.6), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.65 })), 0, -0.24, 0);
+    // ==================== ARCHITECTURAL SHELL (38 x 28) ====================
+    const slab = put(new THREE.Mesh(new THREE.BoxGeometry(38.8, 0.55, 28.8), new THREE.MeshStandardMaterial({ color: 0x0d1321, roughness: 0.6 })), 0, -0.3, 0);
     slab.receiveShadow = true;
-    put(new THREE.Mesh(new THREE.BoxGeometry(30.66, 0.06, 22.66), brassMat), 0, -0.02, 0);
+    put(new THREE.Mesh(new THREE.BoxGeometry(38.92, 0.08, 28.92), brassMat), 0, -0.02, 0);
 
-    const woodFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(30, 22), new THREE.MeshStandardMaterial({ map: makeWoodTex(), roughness: 0.42 })), 0, 0, 0);
+    const woodFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(38, 28), new THREE.MeshStandardMaterial({ map: makeWoodTex(), roughness: 0.4 })), 0, 0, 0);
     woodFloor.rotation.x = -Math.PI / 2; woodFloor.receiveShadow = true;
 
-    const socFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(9.6, 8.4), new THREE.MeshStandardMaterial({ map: makeSocFloorTex(), roughness: 0.35 })), -10.0, 0.01, -6.6);
+    // Grand Marble Promenade (Central Corridor Z = -0.3)
+    const promenade = put(new THREE.Mesh(new THREE.PlaneGeometry(37.4, 3.8), new THREE.MeshStandardMaterial({ map: makeMarbleTex(12, 2), roughness: 0.22 })), 0, 0.012, -0.3);
+    promenade.rotation.x = -Math.PI / 2; promenade.receiveShadow = true;
+    [-2.2, 1.6].forEach(z => put(new THREE.Mesh(new THREE.BoxGeometry(37.4, 0.015, 0.07), brassMat), 0, 0.015, z));
+
+    // Zoned Luxury Floors
+    const socFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(12.0, 11.2), new THREE.MeshStandardMaterial({ map: makeGridFloorTex("#0b1324", "rgba(34,211,238,0.18)"), roughness: 0.35 })), -12.8, 0.01, -8.2);
     socFloor.rotation.x = -Math.PI / 2; socFloor.receiveShadow = true;
 
-    const confFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(11.4, 9.6), new THREE.MeshStandardMaterial({ map: makeCarpetTex("#1e293b"), roughness: 0.9 })), 9.1, 0.01, -6.0);
+    const btFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(11.6, 11.2), new THREE.MeshStandardMaterial({ map: makeGridFloorTex("#121029", "rgba(167,139,250,0.2)"), roughness: 0.35 })), -0.6, 0.01, -8.2);
+    btFloor.rotation.x = -Math.PI / 2; btFloor.receiveShadow = true;
+
+    const confFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(13.2, 11.2), new THREE.MeshStandardMaterial({ map: makeCarpetTex("#1a2438"), roughness: 0.9 })), 12.2, 0.01, -8.2);
     confFloor.rotation.x = -Math.PI / 2; confFloor.receiveShadow = true;
 
-    const pantryFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(5.2, 10.0), new THREE.MeshStandardMaterial({ map: makeMarbleTex(), roughness: 0.26 })), -12.2, 0.01, 5.2);
+    const pantryFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(7.6, 12.0), new THREE.MeshStandardMaterial({ map: makeMarbleTex(3, 5), roughness: 0.25 })), -15.0, 0.01, 7.8);
     pantryFloor.rotation.x = -Math.PI / 2; pantryFloor.receiveShadow = true;
 
-    const bossFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(10.2, 9.0), new THREE.MeshStandardMaterial({ map: makeCarpetTex("#2b2623"), roughness: 0.88 })), 9.5, 0.01, 5.6);
+    const bossFloor = put(new THREE.Mesh(new THREE.PlaneGeometry(12.4, 12.0), new THREE.MeshStandardMaterial({ map: makeCarpetTex("#2a221d"), roughness: 0.88 })), 12.6, 0.01, 7.8);
     bossFloor.rotation.x = -Math.PI / 2; bossFloor.receiveShadow = true;
+    put(new THREE.Mesh(new THREE.BoxGeometry(12.4, 0.02, 0.08), brassMat), 12.6, 0.015, 1.82);
+    put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 12.0), brassMat), 6.42, 0.015, 7.8);
 
-    // Outer Walls & Panoramic Windows
-    const leftWall = put(new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.5, 22.0), wallMat), -14.9, 2.25, 0);
+    // Outer Architectural Walls (Height 5.0)
+    const H = 5.0;
+    const leftWall = put(new THREE.Mesh(new THREE.BoxGeometry(0.32, H, 28.0), wallMat), -18.9, H / 2, 0);
     leftWall.receiveShadow = true;
+    put(new THREE.Mesh(new THREE.BoxGeometry(38.0, H, 0.32), new THREE.MeshStandardMaterial({ color: 0x101829, roughness: 0.65 })), 0, H / 2, -13.9);
 
-    const slatMat = new THREE.MeshStandardMaterial({ color: 0x6e4726, roughness: 0.55 });
-    for (let z = -1.6; z <= 9.6; z += 0.34) {
-      put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 3.9, 0.12), slatMat), -14.72, 2.15, z);
+    const rightWin = put(new THREE.Mesh(new THREE.PlaneGeometry(27.8, H - 0.2), glassMat), 18.88, H / 2, 0);
+    rightWin.rotation.y = -Math.PI / 2;
+    for (let z = -13.8; z <= 13.8; z += 3.45) {
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.14, H, 0.12), mullionMat), 18.88, H / 2, z);
     }
+    put(new THREE.Mesh(new THREE.BoxGeometry(38.0, 0.26, 0.26), mullionMat), 0, H - 0.1, -13.85);
+    put(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 28.0), mullionMat), 18.88, H - 0.1, 0);
+    put(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 28.0), brassMat), 18.75, H - 0.26, 0);
 
-    const logoCan = document.createElement("canvas"); logoCan.width = 512; logoCan.height = 128;
+    // Luxury Wood Slats & Company Crest
+    const slatMat = new THREE.MeshStandardMaterial({ color: 0x6b4222, roughness: 0.5 });
+    for (let z = -1.6; z <= 12.6; z += 0.38) {
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.4, 0.13), slatMat), -18.7, 2.35, z);
+    }
+    const logoCan = document.createElement("canvas"); logoCan.width = 640; logoCan.height = 160;
     const lCtx = logoCan.getContext("2d");
-    lCtx.fillStyle = "#0b1220"; lCtx.fillRect(0, 0, 512, 128);
-    lCtx.strokeStyle = "#f59e0b"; lCtx.lineWidth = 4; lCtx.strokeRect(8, 8, 496, 112);
-    lCtx.fillStyle = "#fbbf24"; lCtx.font = "bold 38px sans-serif"; lCtx.textAlign = "center";
-    lCtx.fillText("GOLD AI CAPITAL", 256, 58);
-    lCtx.fillStyle = "#cbd5e1"; lCtx.font = "600 17px sans-serif";
-    lCtx.fillText("FLAGSHIP QUANT · VISION · CYBERSEC HQ", 256, 96);
-    const logoBoard = put(new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(logoCan) })), -14.65, 2.95, 3.8);
+    lCtx.fillStyle = "#090f1e"; lCtx.fillRect(0, 0, 640, 160);
+    lCtx.strokeStyle = "#d9a84e"; lCtx.lineWidth = 5; lCtx.strokeRect(10, 10, 620, 140);
+    lCtx.fillStyle = "#fbbf24"; lCtx.font = "bold 46px sans-serif"; lCtx.textAlign = "center";
+    lCtx.fillText("GOLD AI CAPITAL", 320, 74);
+    lCtx.fillStyle = "#cbd5e1"; lCtx.font = "600 20px sans-serif";
+    lCtx.fillText("QUANT · BACKTEST · VISION · CYBERSEC HQ", 320, 118);
+    const logoBoard = put(new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(logoCan) })), -18.62, 3.3, 5.4);
     logoBoard.rotation.y = Math.PI / 2;
 
-    put(new THREE.Mesh(new THREE.BoxGeometry(9.8, 4.5, 0.3), new THREE.MeshStandardMaterial({ color: 0x111a2c, roughness: 0.65 })), -10.0, 2.25, -10.9);
-    put(new THREE.Mesh(new THREE.BoxGeometry(11.6, 4.5, 0.3), new THREE.MeshStandardMaterial({ color: 0x172033, roughness: 0.65 })), 9.1, 2.25, -10.9);
-
-    put(new THREE.Mesh(new THREE.PlaneGeometry(8.5, 4.3), glassMat), -0.9, 2.2, -10.85);
-    for (let x = -5.1; x <= 3.4; x += 2.12) {
-      put(new THREE.Mesh(new THREE.BoxGeometry(0.1, 4.5, 0.14), mullionMat), x, 2.25, -10.85);
-    }
-    const rightWin = put(new THREE.Mesh(new THREE.PlaneGeometry(21.8, 4.3), glassMat), 14.88, 2.2, 0);
-    rightWin.rotation.y = -Math.PI / 2;
-    for (let z = -10.8; z <= 10.8; z += 2.7) {
-      put(new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.5, 0.1), mullionMat), 14.88, 2.25, z);
-    }
-    put(new THREE.Mesh(new THREE.BoxGeometry(30.0, 0.24, 0.24), mullionMat), 0, 4.42, -10.85);
-    put(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 22.0), mullionMat), 14.88, 4.42, 0);
-
-    // Overhead Linear LED Fixtures
-    function addLedFixture(x, z, len, rotY, col) {
+    // Overhead Chandeliers & Linear LEDs
+    function addLedBar(x, z, len, col) {
       const g = new THREE.Group();
-      g.add(new THREE.Mesh(new THREE.BoxGeometry(len, 0.08, 0.12), darkMetal));
-      put(new THREE.Mesh(new THREE.BoxGeometry(len - 0.1, 0.03, 0.08), new THREE.MeshBasicMaterial({ color: col || 0xe0f2fe })), 0, -0.04, 0, false, g);
-      g.rotation.y = rotY || 0;
-      put(g, x, 4.25, z);
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(len, 0.08, 0.13), darkMetal));
+      put(new THREE.Mesh(new THREE.BoxGeometry(len - 0.12, 0.035, 0.09), new THREE.MeshBasicMaterial({ color: col })), 0, -0.04, 0, false, g);
+      put(g, x, 4.75, z);
     }
-    addLedFixture(-4.6, 2.4, 7.2, 0, 0xe0f2fe);
-    addLedFixture(-4.6, 6.4, 7.2, 0, 0xe0f2fe);
-    addLedFixture(9.2, -5.8, 5.4, 0, 0xfef3c7);
-    addLedFixture(-9.8, -5.6, 5.2, 0, 0x67e8f9);
-    addLedFixture(9.6, 5.2, 4.8, 0, 0xfde68a);
+    addLedBar(-12.6, -7.2, 6.2, 0x67e8f9);
+    addLedBar(-0.6, -7.2, 6.2, 0xc4b5fd);
+    addLedBar(12.2, -7.6, 7.0, 0xfef3c7);
+    addLedBar(-3.1, 4.4, 8.6, 0xe0f2fe);
+    addLedBar(-3.1, 9.4, 8.6, 0xe0f2fe);
+    addLedBar(13.0, 6.8, 5.6, 0xfde68a);
 
-    // Overhead Live XAU/USD Glowing Ticker Banner
-    const tickerCan = document.createElement("canvas"); tickerCan.width = 768; tickerCan.height = 96;
+    const ringCh = put(new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.06, 12, 48), brassMat), -0.6, 4.65, -0.3);
+    ringCh.rotation.x = Math.PI / 2;
+    const ringGlow = put(new THREE.Mesh(new THREE.TorusGeometry(2.18, 0.03, 8, 48), new THREE.MeshBasicMaterial({ color: 0xfef3c7 })), -0.6, 4.6, -0.3);
+    ringGlow.rotation.x = Math.PI / 2;
+
+    // Overhead Live XAU/USD + Session Ticker Banner
+    const tickerCan = document.createElement("canvas"); tickerCan.width = 960; tickerCan.height = 96;
     const tickerTex = new THREE.CanvasTexture(tickerCan);
-    put(new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.62, 0.14), darkMetal), -0.9, 3.85, -10.55);
-    put(new THREE.Mesh(new THREE.PlaneGeometry(7.6, 0.52), new THREE.MeshBasicMaterial({ map: tickerTex })), -0.9, 3.85, -10.47);
+    put(new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.65, 0.14), darkMetal), -3.0, 4.35, -2.52);
+    put(new THREE.Mesh(new THREE.PlaneGeometry(10.6, 0.54), new THREE.MeshBasicMaterial({ map: tickerTex })), -3.0, 4.35, -2.44);
 
     function refreshTickerBanner(st) {
       const ctx = tickerCan.getContext("2d");
-      ctx.fillStyle = "#080d1a"; ctx.fillRect(0, 0, 768, 96);
-      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 3; ctx.strokeRect(4, 4, 760, 88);
+      ctx.fillStyle = "#060c18"; ctx.fillRect(0, 0, 960, 96);
+      ctx.strokeStyle = "#d9a84e"; ctx.lineWidth = 3; ctx.strokeRect(4, 4, 952, 88);
       const pr = st.price ? Number(st.price).toFixed(2) : "--.--";
       const act = ((st.latest && st.latest.action) || "WAIT").toUpperCase();
       const dec = ((st.latest && st.latest.decision) || "WATCH").toUpperCase();
-      ctx.fillStyle = "#fbbf24"; ctx.font = "bold 32px sans-serif"; ctx.fillText(`XAU/USD  $${pr}`, 26, 60);
+      const sess = getGoldSessionInfo();
+      ctx.fillStyle = "#fbbf24"; ctx.font = "bold 32px sans-serif"; ctx.fillText(`XAU/USD  $${pr}`, 24, 60);
       ctx.fillStyle = dec === "APPROVED" && act === "BUY" ? "#34d399" : (dec === "APPROVED" && act === "SELL" ? "#f87171" : "#38bdf8");
-      ctx.font = "bold 26px sans-serif"; ctx.fillText(`AI SIGNAL: ${act} (${dec})`, 340, 58);
+      ctx.font = "bold 25px sans-serif"; ctx.fillText(`AI: ${act} (${dec})`, 340, 58);
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 22px sans-serif"; ctx.fillText(sess.name, 635, 57);
       tickerTex.needsUpdate = true;
     }
 
-    // 3D City Skyline Backdrop
+    // 3D Metropolis Skyline Backdrop
     function makeBldgTex(lit) {
       const c = document.createElement("canvas"); c.width = 64; c.height = 128;
-      const ctx = c.getContext("2d"); ctx.fillStyle = isNight ? "#0b1222" : "#2d3b52"; ctx.fillRect(0, 0, 64, 128);
-      for (let y = 6; y < 122; y += 10) for (let x = 5; x < 58; x += 10) if (Math.random() > 0.32) {
-        ctx.fillStyle = lit; ctx.fillRect(x, y, 6, 5);
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#0b1222"; ctx.fillRect(0, 0, 64, 128);
+      for (let y = 6; y < 122; y += 9) for (let x = 5; x < 58; x += 10) if (Math.random() > 0.3) {
+        ctx.fillStyle = lit; ctx.fillRect(x, y, 6, 4.5);
       }
       return new THREE.CanvasTexture(c);
     }
-    const bt1 = makeBldgTex(isNight ? "#fef08a" : "#bae6fd");
-    const bt2 = makeBldgTex(isNight ? "#7dd3fc" : "#e2e8f0");
-    for (let i = 0; i < 28; i++) {
-      const ang = -Math.PI * 0.7 + (i / 27) * Math.PI * 1.25;
-      const dist = 28 + (i % 4) * 6, h = 14 + ((i * 7) % 24), w = 3.0 + (i % 3) * 1.2;
-      put(new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshBasicMaterial({ map: i % 2 ? bt1 : bt2 })), Math.sin(ang) * dist + 4, h / 2 - 7, -Math.cos(ang) * dist - 5);
+    const bt1 = makeBldgTex("#fef08a"), bt2 = makeBldgTex("#7dd3fc"), bt3 = makeBldgTex("#f59e0b");
+    for (let i = 0; i < 34; i++) {
+      const ang = -Math.PI * 0.72 + (i / 33) * Math.PI * 1.32;
+      const dist = 36 + (i % 4) * 7, h = 18 + ((i * 7) % 28), w = 3.4 + (i % 3) * 1.4;
+      const tex = i % 3 === 0 ? bt1 : (i % 3 === 1 ? bt2 : bt3);
+      put(new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshBasicMaterial({ map: tex })), Math.sin(ang) * dist + 5, h / 2 - 8, -Math.cos(ang) * dist - 6);
     }
 
     const addGlass = (w, h, x, y, z, ry, mat) => {
@@ -685,31 +932,43 @@
       m.rotation.y = ry;
     };
 
-    // ==================== ZONE 1: SOC CYBERSECURITY CENTER (Top-Left) ====================
-    addGlass(7.2, 4.1, -11.2, 2.05, -2.4, 0, glassMat);
-    addGlass(7.2, 0.55, -11.2, 1.45, -2.39, 0, frostedMat);
-    addGlass(8.4, 4.1, -5.2, 2.05, -6.6, Math.PI / 2, glassMat);
-    addGlass(8.4, 0.55, -5.19, 1.45, -6.6, Math.PI / 2, frostedMat);
-    [-14.8, -11.2, -7.6, -5.2].forEach(x => put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.2, 0.08), mullionMat), x, 2.1, -2.4));
-    [-10.8, -6.6, -2.4].forEach(z => put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.2, 0.08), mullionMat), -5.2, 2.1, z));
-    put(new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.1, 0.1), mullionMat), -10.0, 4.15, -2.4);
-    put(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 8.4), mullionMat), -5.2, 4.15, -6.6);
+    // ==================== GLASS PARTITIONS FOR TOP 3 ROOMS (Z = -2.6) ====================
+    [-6.6, 5.4].forEach(vx => {
+      addGlass(11.2, 4.5, vx, 2.25, -8.2, Math.PI / 2, glassMat);
+      addGlass(11.2, 0.55, vx + 0.01, 1.5, -8.2, Math.PI / 2, frostedMat);
+      [-13.8, -8.2, -2.6].forEach(vz => put(new THREE.Mesh(new THREE.BoxGeometry(0.09, 4.6, 0.09), mullionMat), vx, 2.3, vz));
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 11.2), mullionMat), vx, 4.55, -8.2);
+    });
+    const southSegs = [
+      [-18.8, -9.6], [-7.4, -6.6],
+      [-6.6, -1.8],  [0.6, 5.4],
+      [5.4, 6.8],    [9.2, 18.8]
+    ];
+    southSegs.forEach(seg => {
+      const w = seg[1] - seg[0], cx = (seg[0] + seg[1]) / 2;
+      addGlass(w, 4.5, cx, 2.25, -2.6, 0, glassMat);
+      addGlass(w, 0.55, cx, 1.5, -2.59, 0, frostedMat);
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.6, 0.08), mullionMat), seg[0], 2.3, -2.6);
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.6, 0.08), mullionMat), seg[1], 2.3, -2.6);
+    });
+    put(new THREE.Mesh(new THREE.BoxGeometry(37.6, 0.12, 0.12), mullionMat), 0, 4.55, -2.6);
+    put(new THREE.Mesh(new THREE.BoxGeometry(37.6, 0.05, 0.06), brassMat), 0, 4.46, -2.56);
 
-    put(new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.65, 0.12), darkMetal), -9.6, 2.38, -10.72);
-    const socCan = document.createElement("canvas"); socCan.width = 720; socCan.height = 340;
+    // ==================== ZONE 1: SOC CYBERSECURITY CENTER ====================
+    put(new THREE.Mesh(new THREE.BoxGeometry(6.6, 3.0, 0.14), darkMetal), -12.6, 2.55, -13.68);
+    const socCan = document.createElement("canvas"); socCan.width = 760; socCan.height = 350;
     const socTex = new THREE.CanvasTexture(socCan);
-    const socWallMesh = put(new THREE.Mesh(new THREE.PlaneGeometry(5.36, 2.42), new THREE.MeshBasicMaterial({ map: socTex })), -9.6, 2.38, -10.65);
+    const socWallMesh = put(new THREE.Mesh(new THREE.PlaneGeometry(6.35, 2.75), new THREE.MeshBasicMaterial({ map: socTex })), -12.6, 2.55, -13.6);
     socWallMesh.userData = { clickable: "soc" };
 
     function refreshSocWallCanvas() {
       const ctx = socCan.getContext("2d");
-      ctx.fillStyle = "#06101f"; ctx.fillRect(0, 0, 720, 340);
+      ctx.fillStyle = "#06101f"; ctx.fillRect(0, 0, 760, 350);
       const col = securityReport.overall === "ERR" ? "#ef4444" : (securityReport.overall === "WARN" ? "#f59e0b" : "#10b981");
-      ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.strokeRect(8, 8, 704, 324);
+      ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.strokeRect(8, 8, 744, 334);
       ctx.fillStyle = "#22d3ee"; ctx.font = "bold 24px sans-serif"; ctx.fillText("🛡️ CYBERSEC & GITHUB OPS MONITOR", 26, 46);
       ctx.fillStyle = col; ctx.font = "bold 22px sans-serif";
-      ctx.fillText(securityReport.overall === "ERR" ? "● ALERT" : (securityReport.overall === "WARN" ? "● WARN" : "● SECURE"), 575, 46);
-
+      ctx.fillText(securityReport.overall === "ERR" ? "● ALERT" : (securityReport.overall === "WARN" ? "● WARN" : "● SECURE"), 610, 46);
       const rows = [
         ["GitHub Actions:", securityReport.ghSummary],
         ["金价更新监控:", securityReport.priceFreshSummary],
@@ -718,41 +977,58 @@
         ["安全加密审计:", securityReport.secSummary]
       ];
       rows.forEach((r, idx) => {
-        const y = 96 + idx * 46;
-        ctx.fillStyle = "rgba(30,41,59,0.75)"; ctx.fillRect(24, y - 24, 672, 36);
+        const y = 98 + idx * 48;
+        ctx.fillStyle = "rgba(30,41,59,0.75)"; ctx.fillRect(24, y - 24, 712, 38);
         ctx.fillStyle = "#94a3b8"; ctx.font = "bold 15px sans-serif"; ctx.fillText(r[0], 34, y);
-        ctx.fillStyle = "#f1f5f9"; ctx.font = "15px sans-serif"; ctx.fillText(String(r[1]).slice(0, 42), 165, y);
+        ctx.fillStyle = "#f1f5f9"; ctx.font = "15px sans-serif"; ctx.fillText(String(r[1]).slice(0, 46), 168, y);
       });
       socTex.needsUpdate = true;
     }
     refreshSocWallCanvas();
 
     const rackLeds = [];
-    [-8.8, -6.4].forEach((rz, rIdx) => {
-      put(new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.5, 1.05), new THREE.MeshStandardMaterial({ color: 0x0b1120, roughness: 0.35, metalness: 0.7 })), -14.2, 1.25, rz, true);
+    [-11.6, -9.2, -6.8].forEach((rz, rIdx) => {
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.7, 1.15), new THREE.MeshStandardMaterial({ color: 0x0b1120, roughness: 0.35, metalness: 0.72 })), -18.1, 1.35, rz, true);
       for (let i = 0; i < 8; i++) {
-        const led = put(new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.045, 0.1), new THREE.MeshBasicMaterial({ color: (i + rIdx) % 2 ? 0x10b981 : 0x22d3ee })), -13.76, 0.55 + i * 0.23, rz - 0.24 + (i % 3) * 0.22);
+        const led = put(new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.045, 0.1), new THREE.MeshBasicMaterial({ color: (i + rIdx) % 2 ? 0x10b981 : 0x22d3ee })), -17.63, 0.58 + i * 0.25, rz - 0.26 + (i % 3) * 0.24);
         rackLeds.push(led);
       }
     });
-
-    put(new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.62, 0.42, 20), darkMetal), -13.4, 0.21, -3.7);
-    const holoRingMat = new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true, transparent: true, opacity: 0.72 });
-    const holoShield = put(new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 1), holoRingMat), -13.4, 1.25, -3.7);
+    put(new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.68, 0.44, 20), darkMetal), -17.1, 0.22, -4.2);
+    const holoRingMat = new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true, transparent: true, opacity: 0.76 });
+    const holoShield = put(new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 1), holoRingMat), -17.1, 1.35, -4.2);
     holoShield.userData = { clickable: "soc" };
 
-    // ==================== ZONE 2: GLASS CONFERENCE WAR ROOM (Top-Right) ====================
-    addGlass(11.4, 4.1, 9.1, 2.05, -1.2, 0, glassMat);
-    addGlass(11.4, 0.58, 9.1, 1.45, -1.19, 0, frostedMat);
-    addGlass(6.6, 4.1, 3.4, 2.05, -7.5, Math.PI / 2, glassMat);
-    addGlass(6.6, 0.58, 3.41, 1.45, -7.5, Math.PI / 2, frostedMat);
-    addGlass(1.0, 4.1, 3.4, 2.05, -1.7, Math.PI / 2, glassMat);
-    [3.4, 7.2, 11.0, 14.8].forEach(x => put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.2, 0.08), mullionMat), x, 2.1, -1.2));
-    [-10.8, -7.4, -4.2, -2.2].forEach(z => put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.2, 0.08), mullionMat), 3.4, 2.1, z));
-    put(new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.1, 0.1), mullionMat), 9.1, 4.15, -1.2);
-    put(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 9.6), mullionMat), 3.4, 4.15, -6.0);
+    // ==================== ZONE 2: BACKTEST & ALPHA LAB ====================
+    put(new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.0, 0.14), darkMetal), -0.6, 2.55, -13.68);
+    const btWallCan = document.createElement("canvas"); btWallCan.width = 760; btWallCan.height = 350;
+    const btWallTex = new THREE.CanvasTexture(btWallCan);
+    const btWallMesh = put(new THREE.Mesh(new THREE.PlaneGeometry(6.55, 2.75), new THREE.MeshBasicMaterial({ map: btWallTex })), -0.6, 2.55, -13.6);
+    btWallMesh.userData = { clickable: "backtest" };
 
-    put(new THREE.Mesh(new THREE.BoxGeometry(6.0, 3.05, 0.12), darkMetal), 9.2, 2.45, -10.72);
+    function refreshBacktestWallCanvas() {
+      if (!btResult) return;
+      drawEquityCanvas(btWallCan, btResult, true);
+      const ctx = btWallCan.getContext("2d");
+      ctx.fillStyle = "#c4b5fd"; ctx.font = "bold 20px sans-serif";
+      ctx.fillText(`🔬 DR. LIAM BACKTEST LAB · ${btConfig.trades} TRADES`, 16, 28);
+      ctx.fillStyle = "#fbbf24"; ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`WR ${btResult.actualWR.toFixed(1)}%  |  PF ${btResult.pf.toFixed(2)}  |  DD -${btResult.maxDD.toFixed(1)}%`, 744, 28);
+      ctx.textAlign = "left";
+      btWallTex.needsUpdate = true;
+    }
+
+    put(new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.66, 0.44, 20), darkMetal), 3.8, 0.22, -11.6);
+    const btHoloBars = [];
+    for (let i = 0; i < 5; i++) {
+      const bar = put(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.5 + i * 0.14, 0.11), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xa78bfa : 0x34d399, transparent: true, opacity: 0.85 })), 3.44 + i * 0.18, 0.72 + i * 0.07, -11.6);
+      bar.userData = { clickable: "backtest", baseH: 0.5 + i * 0.14, phase: i * 0.9 };
+      btHoloBars.push(bar);
+    }
+
+    // ==================== ZONE 3: GLASS CONFERENCE WAR ROOM ====================
+    put(new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.25, 0.14), darkMetal), 12.2, 2.65, -13.68);
     const wbCan = document.createElement("canvas"); wbCan.width = 640; wbCan.height = 340;
     const wbCtx = wbCan.getContext("2d");
     wbCtx.fillStyle = "#080d1a"; wbCtx.fillRect(0, 0, 640, 340);
@@ -761,7 +1037,7 @@
       const y = 225 - Math.sin(i * 0.25) * 45 - i * 1.4;
       wbCtx.fillStyle = i % 3 ? "#10b981" : "#ef4444"; wbCtx.fillRect(30 + i * 16, y, 8, 26);
     }
-    const screenChartMesh = put(new THREE.Mesh(new THREE.PlaneGeometry(5.76, 2.82), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(wbCan) })), 9.2, 2.45, -10.65);
+    const screenChartMesh = put(new THREE.Mesh(new THREE.PlaneGeometry(6.95, 3.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(wbCan) })), 12.2, 2.65, -13.6);
     screenChartMesh.userData = { clickable: "whiteboard" };
 
     const texLoader = new THREE.TextureLoader();
@@ -769,23 +1045,24 @@
       texLoader.load(url, tex => { tex.minFilter = THREE.LinearFilter; screenChartMesh.material.map = tex; screenChartMesh.material.needsUpdate = true; }, undefined, () => {});
     }
 
-    const confTbl = put(new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.12, 2.2), walnutMat), 9.4, 0.78, -5.8, true);
+    const confTbl = put(new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.13, 2.35), walnutMat), 12.4, 0.78, -7.6, true);
     confTbl.receiveShadow = true;
-    [-1.9, 1.9].forEach(dx => put(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.26, 0.76, 14), brassMat), 9.4 + dx, 0.38, -5.8));
+    put(new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.02, 0.45), brassMat), 12.4, 0.85, -7.6);
+    [-2.4, 2.4].forEach(dx => put(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.3, 0.76, 16), brassMat), 12.4 + dx, 0.38, -7.6));
 
     function buildChair(x, z, rotY, col) {
       const g = new THREE.Group();
-      const sMat = new THREE.MeshStandardMaterial({ color: col || 0x1e293b, roughness: 0.72 });
-      put(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.06, 12), darkMetal), 0, 0.04, 0, false, g);
+      const sMat = new THREE.MeshStandardMaterial({ color: col || 0x1e293b, roughness: 0.7 });
+      put(new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.31, 0.06, 12), darkMetal), 0, 0.04, 0, false, g);
       put(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 8), darkMetal), 0, 0.26, 0, false, g);
-      put(new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.09, 0.52), sMat), 0, 0.48, 0, true, g);
-      put(new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.64, 0.08), sMat), 0, 0.82, -0.23, true, g);
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.09, 0.54), sMat), 0, 0.48, 0, true, g);
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.66, 0.08), sMat), 0, 0.83, -0.24, true, g);
       g.rotation.y = rotY;
       put(g, x, 0, z);
     }
-    [7.4, 9.4, 11.4].forEach(cx => {
-      buildChair(cx, -4.3, Math.PI, 0x334155);
-      buildChair(cx, -7.3, 0, 0x334155);
+    [9.8, 11.5, 13.2, 14.9].forEach(cx => {
+      buildChair(cx, -6.0, Math.PI, 0x293548);
+      buildChair(cx, -9.2, 0, 0x293548);
     });
 
     // ==================== WORKSTATIONS ====================
@@ -798,14 +1075,22 @@
     }
     function updateLiveScreens(dt) {
       for (const sc of liveScreens) {
-        sc.tick += dt * 2.2; const { ctx, mode, tick } = sc;
-        ctx.fillStyle = "#070e1d"; ctx.fillRect(0, 0, 256, 144);
+        sc.tick += dt * 2.1; const { ctx, mode, tick } = sc;
+        ctx.fillStyle = "#060d1c"; ctx.fillRect(0, 0, 256, 144);
         if (mode === "chart") {
           for (let i = 0; i < 22; i++) {
             const v = Math.sin(i * 0.45 + tick * 0.4) * 26 + Math.cos(i * 0.2) * 14, y = 74 - v;
             ctx.fillStyle = Math.sin(i * 0.8 + tick * 0.5) > 0 ? "#10b981" : "#ef4444";
             ctx.fillRect(10 + i * 11, y - 10, 6, 18); ctx.fillRect(12 + i * 11, y - 16, 2, 30);
           }
+        } else if (mode === "backtest") {
+          ctx.fillStyle = "#c4b5fd"; ctx.font = "bold 12px monospace"; ctx.fillText("ALPHA BACKTEST // EQUITY", 10, 20);
+          ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.5; ctx.beginPath();
+          for (let x = 10; x < 246; x += 12) {
+            const y = 115 - (x * 0.28) + Math.sin(x * 0.08 + tick * 0.5) * 14;
+            x === 10 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.stroke();
         } else if (mode === "soc") {
           const ok = securityReport.overall === "OK";
           ctx.fillStyle = ok ? "#22d3ee" : "#f59e0b"; ctx.font = "bold 12px monospace"; ctx.fillText("SOC FIREWALL // GITHUB OPS", 10, 20);
@@ -814,10 +1099,10 @@
             ctx.fillRect(12, 32 + r * 17, 110 + (Math.sin(r * 1.9 + tick) + 1) * 55, 8);
           }
         } else if (mode === "quant") {
-          ctx.fillStyle = "#a78bfa"; ctx.font = "bold 12px monospace"; ctx.fillText("TWELVE DATA PIPELINE", 10, 20);
+          ctx.fillStyle = "#38bdf8"; ctx.font = "bold 12px monospace"; ctx.fillText("TWELVE DATA PIPELINE", 10, 20);
           ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5; ctx.beginPath();
           for (let x = 10; x < 245; x += 10) {
-            const y = 84 + Math.sin(x * 0.06 + tick) * 28;
+            const y = 84 + Math.sin(x * 0.06 + tick) * 26;
             x === 10 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
           }
           ctx.stroke();
@@ -834,187 +1119,155 @@
             ctx.fillStyle = i % 2 ? "#38bdf8" : "#10b981"; ctx.fillRect(20 + i * 36, 122 - h, 22, h);
           }
         } else {
-          ctx.fillStyle = "#34d399"; ctx.font = "bold 12px sans-serif"; ctx.fillText("GATEKEEPER / TG DISPATCH", 12, 22);
+          ctx.fillStyle = "#34d399"; ctx.font = "bold 12px sans-serif"; ctx.fillText("RISK & LOT GUARD", 12, 22);
           ctx.strokeStyle = "#10b981"; ctx.lineWidth = 6; ctx.beginPath();
           ctx.arc(128, 86, 34, Math.PI, Math.PI + (0.68 + Math.sin(tick * 0.4) * 0.18) * Math.PI); ctx.stroke();
-          ctx.fillStyle = "#f8fafc"; ctx.font = "bold 15px sans-serif"; ctx.fillText("GUARD ON", 92, 92);
+          ctx.fillStyle = "#f8fafc"; ctx.font = "bold 15px sans-serif"; ctx.fillText("SAFE 1%", 96, 92);
         }
         sc.tex.needsUpdate = true;
       }
     }
 
-    function buildWorkstation(x, z, mode, accent, darkDesk) {
+    function buildWorkstation(x, z, mode, accent, darkDesk, triple) {
       const g = new THREE.Group();
-      const top = put(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 1.18), darkDesk ? darkMetal : walnutMat), 0, 0.76, 0, true, g);
+      const w = triple ? 3.2 : 2.7;
+      const top = put(new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, 1.25), darkDesk ? darkMetal : walnutMat), 0, 0.76, 0, true, g);
       top.receiveShadow = true;
-      [-1.2, 1.2].forEach(lx => [-0.48, 0.48].forEach(lz => {
+      put(new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, 0.04), brassMat), 0, 0.75, 0.63, false, g);
+      [-(w / 2 - 0.14), (w / 2 - 0.14)].forEach(lx => [-0.5, 0.5].forEach(lz => {
         put(new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.74, 0.07), darkMetal), lx, 0.37, lz, false, g);
       }));
-      [-1, 1].forEach(side => {
+      const sides = triple ? [-1, 0, 1] : [-0.62, 0.62];
+      sides.forEach(side => {
         const mg = new THREE.Group();
-        mg.add(new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.56, 0.05), darkMetal));
-        put(new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.5), new THREE.MeshBasicMaterial({ map: makeAnimatedScreen(mode) })), 0, 0, 0.028, false, mg);
+        mg.add(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.55, 0.05), darkMetal));
+        put(new THREE.Mesh(new THREE.PlaneGeometry(0.89, 0.49), new THREE.MeshBasicMaterial({ map: makeAnimatedScreen(mode) })), 0, 0, 0.028, false, mg);
         put(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.08), darkMetal), 0, -0.34, -0.02, false, mg);
-        mg.rotation.y = -side * 0.16;
-        put(mg, side * 0.52, 1.18, -0.26, false, g);
+        mg.rotation.y = -side * 0.2;
+        put(mg, side * 0.92, 1.18, -0.26 + Math.abs(side) * 0.08, false, g);
       });
-      put(new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.03, 0.2), darkMetal), 0, 0.82, 0.16, false, g);
-      put(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.11, 10), new THREE.MeshStandardMaterial({ color: accent })), 0.92, 0.85, 0.2, false, g);
-      buildChair(x, z + 0.84, Math.PI, darkDesk ? 0x0f172a : 0x1e293b);
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.03, 0.22), darkMetal), 0, 0.82, 0.18, false, g);
+      put(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.11, 10), new THREE.MeshStandardMaterial({ color: accent })), w / 2 - 0.32, 0.85, 0.22, false, g);
+      buildChair(x, z + 0.86, Math.PI, darkDesk ? 0x0f172a : 0x1e293b);
       put(g, x, 0, z);
     }
 
-    buildWorkstation(-11.4, -5.6, "soc", 0x22d3ee, true);
-    buildWorkstation(-7.8, -5.6, "quant", 0xa78bfa, true);
-    buildWorkstation(-7.4, 2.4, "chart", 0x38bdf8, false);
-    buildWorkstation(-1.8, 2.4, "news", 0xf43f5e, false);
-    buildWorkstation(-7.4, 6.4, "strategy", 0xfbbf24, false);
-    buildWorkstation(-1.8, 6.4, "risk", 0x10b981, false);
-    buildWorkstation(6.2, 2.6, "risk", 0xf59e0b, false);
+    buildWorkstation(-14.2, -6.8, "soc", 0x22d3ee, true, false);
+    buildWorkstation(-10.4, -6.8, "quant", 0x38bdf8, true, false);
+    buildWorkstation(-0.6, -6.8, "backtest", 0xa78bfa, true, true);
+    buildWorkstation(-6.8, 4.4, "chart", 0x38bdf8, false, true);
+    buildWorkstation(0.6, 4.4, "news", 0xf43f5e, false, false);
+    buildWorkstation(-6.8, 9.4, "strategy", 0xfbbf24, false, true);
+    buildWorkstation(0.6, 9.4, "risk", 0x10b981, false, false);
+    buildWorkstation(8.8, 4.4, "risk", 0xf59e0b, false, false);
 
-    // ==================== ZONE 5: BOSS EXECUTIVE SUITE & VIP LOUNGE ====================
+    // ==================== ZONE 6: BOSS PENTHOUSE SUITE ====================
     const bossDesk = new THREE.Group();
-    put(new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 1.45), walnutMat), 0, 0.82, 0, true, bossDesk);
-    put(new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.78, 0.12), marbleMat), 0, 0.4, 0.66, false, bossDesk);
-    put(new THREE.Mesh(new THREE.BoxGeometry(3.18, 0.06, 0.14), brassMat), 0, 0.74, 0.66, false, bossDesk);
-    const bar1 = put(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.16), brassMat), 0.95, 0.94, 0.15, false, bossDesk);
-    bar1.rotation.y = 0.25;
-    const bar2 = put(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.11, 0.14), brassMat), 1.02, 1.05, 0.14, false, bossDesk);
-    bar2.rotation.y = -0.15;
-    put(new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.56, 0.06), darkMetal), -0.2, 1.24, -0.2, false, bossDesk);
-    put(new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.49), new THREE.MeshBasicMaterial({ map: makeAnimatedScreen("chart") })), -0.2, 1.24, -0.165, false, bossDesk);
+    put(new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.14, 1.6), walnutMat), 0, 0.84, 0, true, bossDesk);
+    put(new THREE.Mesh(new THREE.BoxGeometry(3.72, 0.8, 0.14), marbleMat), 0, 0.4, 0.72, false, bossDesk);
+    put(new THREE.Mesh(new THREE.BoxGeometry(3.76, 0.07, 0.16), brassMat), 0, 0.76, 0.72, false, bossDesk);
+    const g1 = put(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.18), brassMat), 1.12, 0.96, 0.18, false, bossDesk); g1.rotation.y = 0.22;
+    const g2 = put(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.18), brassMat), 1.48, 0.96, 0.14, false, bossDesk); g2.rotation.y = -0.18;
+    const g3 = put(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.16), brassMat), 1.28, 1.08, 0.16, false, bossDesk); g3.rotation.y = 0.06;
+    put(new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.62, 0.06), darkMetal), -0.22, 1.28, -0.22, false, bossDesk);
+    put(new THREE.Mesh(new THREE.PlaneGeometry(1.66, 0.54), new THREE.MeshBasicMaterial({ map: makeAnimatedScreen("chart") })), -0.22, 1.28, -0.185, false, bossDesk);
     bossDesk.rotation.y = -0.35;
-    put(bossDesk, 11.6, 0, 4.4);
-    buildChair(12.2, 3.15, -0.35, 0x7c2d12);
+    put(bossDesk, 14.8, 0, 6.2);
+    buildChair(15.5, 4.75, -0.35, 0x7c2d12);
 
-    const leatherMat = new THREE.MeshStandardMaterial({ color: 0x7c4a27, roughness: 0.65 });
-    [9.4, 12.2].forEach((sx, idx) => {
+    const leatherMat = new THREE.MeshStandardMaterial({ color: 0x784421, roughness: 0.6 });
+    [12.2, 15.6].forEach((sx, idx) => {
       const ch = new THREE.Group();
-      put(new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 0.95), leatherMat), 0, 0.26, 0, true, ch);
-      put(new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.56, 0.22), leatherMat), 0, 0.68, 0.36, false, ch);
-      ch.rotation.y = idx === 0 ? 0.35 : -0.35;
-      put(ch, sx, 0, 8.6);
+      put(new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.44, 1.0), leatherMat), 0, 0.26, 0, true, ch);
+      put(new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.6, 0.24), leatherMat), 0, 0.72, 0.38, false, ch);
+      ch.rotation.y = idx === 0 ? 0.38 : -0.38;
+      put(ch, sx, 0, 11.4);
     });
-    put(new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.06, 24), marbleMat), 10.8, 0.46, 7.4);
-    put(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.26, 0.44, 12), brassMat), 10.8, 0.22, 7.4);
+    put(new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.07, 24), marbleMat), 13.9, 0.48, 10.0);
+    put(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.3, 0.46, 14), brassMat), 13.9, 0.23, 10.0);
 
-    // Live XAU/USD Gold Monolith Totem
-    const totemBody = put(new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.45, 0.2), darkMetal), 5.4, 1.23, 7.6);
+    const totemBody = put(new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.7, 0.22), darkMetal), 8.2, 1.35, 10.4);
     totemBody.rotation.y = -0.45;
     const totemCan = document.createElement("canvas"); totemCan.width = 256; totemCan.height = 420;
     const totemTex = new THREE.CanvasTexture(totemCan);
-    const totemScr = put(new THREE.Mesh(new THREE.PlaneGeometry(1.28, 2.12), new THREE.MeshBasicMaterial({ map: totemTex })), 5.32, 1.28, 7.69);
+    const totemScr = put(new THREE.Mesh(new THREE.PlaneGeometry(1.42, 2.34), new THREE.MeshBasicMaterial({ map: totemTex })), 8.11, 1.4, 10.5);
     totemScr.rotation.y = -0.45; totemScr.userData = { clickable: "whiteboard" };
 
     function refreshTotemTexture(st) {
       const ctx = totemCan.getContext("2d");
-      ctx.fillStyle = "#080d1a"; ctx.fillRect(0, 0, 256, 420);
-      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 4; ctx.strokeRect(8, 8, 240, 404);
-      ctx.fillStyle = "#94a3b8"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center"; ctx.fillText("XAU / USD LIVE", 128, 54);
-      ctx.fillStyle = "#fbbf24"; ctx.font = "bold 38px sans-serif"; ctx.fillText(st.price ? Number(st.price).toFixed(2) : "--.--", 128, 112);
+      ctx.fillStyle = "#060c18"; ctx.fillRect(0, 0, 256, 420);
+      ctx.strokeStyle = "#d9a84e"; ctx.lineWidth = 4; ctx.strokeRect(8, 8, 240, 404);
+      ctx.fillStyle = "#94a3b8"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center"; ctx.fillText("XAU / USD LIVE", 128, 52);
+      ctx.fillStyle = "#fbbf24"; ctx.font = "bold 38px sans-serif"; ctx.fillText(st.price ? Number(st.price).toFixed(2) : "--.--", 128, 110);
       const latest = st.latest || {}, act = (latest.action || "WAIT").toUpperCase(), dec = (latest.decision || "WATCH").toUpperCase();
       ctx.fillStyle = dec === "APPROVED" && act === "BUY" ? "#10b981" : (dec === "APPROVED" && act === "SELL" ? "#ef4444" : "#475569");
-      ctx.fillRect(32, 146, 192, 52);
-      ctx.fillStyle = "#ffffff"; ctx.font = "bold 23px sans-serif"; ctx.fillText(dec === "APPROVED" ? `${act} SIGNAL` : "WAIT / WATCH", 128, 181);
-      ctx.fillStyle = "#cbd5e1"; ctx.font = "14px sans-serif"; ctx.fillText((st.confluence && st.confluence.label) || "多周期监控中", 128, 242);
-      ctx.fillStyle = "#22d3ee"; ctx.font = "bold 14px sans-serif"; ctx.fillText("7人团队 + 网安24h护航", 128, 294);
-      ctx.fillStyle = "#94a3b8"; ctx.font = "13px sans-serif"; ctx.fillText("点击屏幕查看完整报告", 128, 354);
+      ctx.fillRect(32, 142, 192, 50);
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 22px sans-serif"; ctx.fillText(dec === "APPROVED" ? `${act} SIGNAL` : "WAIT / WATCH", 128, 175);
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "14px sans-serif"; ctx.fillText((st.confluence && st.confluence.label) || "多周期扫描中", 128, 236);
+      ctx.fillStyle = "#c4b5fd"; ctx.font = "bold 14px sans-serif"; ctx.fillText("8人团队 · 回测 + 风控 + 网安", 128, 290);
+      ctx.fillStyle = "#94a3b8"; ctx.font = "13px sans-serif"; ctx.fillText("点击屏幕打开老板工作台", 128, 352);
       totemTex.needsUpdate = true;
     }
 
-    // ==================== ZONE 6: COFFEE BAR & LOUNGE ====================
-    const cabMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65 });
-    put(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.92, 4.8), cabMat), -14.1, 0.46, 3.8, true);
-    put(new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.08, 4.9), marbleMat), -14.1, 0.96, 3.8);
-    put(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.6, 0.66), new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.8, roughness: 0.25 })), -14.1, 1.3, 3.5);
-    put(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.11, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc })), -13.82, 1.06, 3.5);
-    put(new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.2, 1.05), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.72 })), -14.1, 1.1, 7.2, true);
+    // ==================== ZONE 4: COFFEE BAR & COLLAB LOUNGE ====================
+    const cabMat = new THREE.MeshStandardMaterial({ color: 0x2c3a4f, roughness: 0.62 });
+    put(new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.96, 5.4), cabMat), -17.9, 0.48, 5.4, true);
+    put(new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.08, 5.5), marbleMat), -17.9, 1.0, 5.4);
+    put(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.64, 0.72), new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.82, roughness: 0.22 })), -17.9, 1.36, 4.9);
+    put(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.11, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc })), -17.56, 1.1, 4.9);
+    put(new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), glassMat), -17.75, 1.05, 6.4);
+    put(new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.35, 1.15), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.2, metalness: 0.75 })), -17.9, 1.18, 9.6, true);
 
-    const sofaMat = new THREE.MeshStandardMaterial({ color: 0x3b4d63, roughness: 0.85 });
-    put(new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.42, 0.92), sofaMat), -11.4, 0.26, 8.8, true);
-    put(new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.56, 0.22), sofaMat), -11.4, 0.68, 9.16);
-    put(new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.06, 20), walnutMat), -11.4, 0.5, 7.3);
-    put(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.2, 0.48, 12), darkMetal), -11.4, 0.24, 7.3);
+    const sofaMat = new THREE.MeshStandardMaterial({ color: 0x36475e, roughness: 0.85 });
+    put(new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.44, 0.96), sofaMat), -14.4, 0.26, 11.4, true);
+    put(new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.58, 0.24), sofaMat), -14.4, 0.7, 11.78);
+    put(new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.06, 22), walnutMat), -14.4, 0.52, 9.5);
+    put(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.24, 0.5, 12), brassMat), -14.4, 0.25, 9.5);
 
     const steamPuffs = [];
     for (let i = 0; i < 6; i++) {
-      const p = put(new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 })), -13.82 + (Math.random() - 0.5) * 0.06, 1.16 + i * 0.12, 3.5);
+      const p = put(new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.36 })), -17.56 + (Math.random() - 0.5) * 0.06, 1.2 + i * 0.13, 4.9);
       p.userData = { phase: i * 1.1 };
       steamPuffs.push(p);
     }
 
     function buildPlant(x, z, sc) {
       const g = new THREE.Group();
-      put(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.52, 12), marbleMat), 0, 0.26, 0, false, g);
-      put(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.95, 8), new THREE.MeshStandardMaterial({ color: 0x5c4033 })), 0, 0.78, 0, false, g);
-      const lm = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.7 });
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * Math.PI * 2;
-        put(new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), lm), Math.cos(a) * 0.24, 1.2 + (i % 2) * 0.24, Math.sin(a) * 0.24, false, g);
+      put(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.56, 14), marbleMat), 0, 0.28, 0, false, g);
+      put(new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.06, 14), brassMat), 0, 0.55, 0, false, g);
+      put(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 1.05, 8), new THREE.MeshStandardMaterial({ color: 0x5c4033 })), 0, 0.84, 0, false, g);
+      const lm = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.68 });
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        put(new THREE.Mesh(new THREE.DodecahedronGeometry(0.3, 0), lm), Math.cos(a) * 0.26, 1.28 + (i % 2) * 0.26, Math.sin(a) * 0.26, false, g);
       }
       g.scale.setScalar(sc || 1);
       put(g, x, 0, z);
     }
-    buildPlant(-3.8, -9.8, 1.35); buildPlant(2.1, -9.8, 1.25); buildPlant(13.9, -9.8, 1.2);
-    buildPlant(13.9, 9.6, 1.3); buildPlant(-14.1, 9.8, 1.2); buildPlant(3.6, 9.4, 1.15);
+    buildPlant(-5.6, -12.6, 1.35); buildPlant(4.2, -3.8, 1.2); buildPlant(17.8, -12.6, 1.35);
+    buildPlant(17.8, 12.6, 1.4); buildPlant(-17.8, 12.6, 1.3); buildPlant(6.0, 12.4, 1.25); buildPlant(-10.8, 12.4, 1.2);
 
-    function updateHUD(st) {
-      const latest = st.latest || {};
-      const dot = document.getElementById("live-dot");
-      dot.className = "live-dot" + (st.market_open === false ? " closed" : "");
-      const mStatus = st.market_open === false ? "休市复盘模式" : "24h 云端自动值守";
-      document.getElementById("sub-status").textContent =
-        `${mStatus} · 会议 #${latest.meeting_id || 0} · 更新 ${st.last_updated_myt || "-"}`;
-      document.getElementById("hud-price").textContent = st.price ? Number(st.price).toFixed(2) : "--.--";
-
-      const vEl = document.getElementById("hud-verdict");
-      const act = (latest.action || "WAIT").toUpperCase();
-      const dec = (latest.decision || "WATCH").toUpperCase();
-      if (dec === "APPROVED" && act === "BUY") {
-        vEl.className = "verdict-pill pill-buy"; vEl.textContent = "🟢 BUY 做多建议";
-      } else if (dec === "APPROVED" && act === "SELL") {
-        vEl.className = "verdict-pill pill-sell"; vEl.textContent = "🔴 SELL 做空建议";
-      } else if (dec === "VETOED") {
-        vEl.className = "verdict-pill pill-veto"; vEl.textContent = `🟡 ${act} (风控拦截)`;
-      } else {
-        vEl.className = "verdict-pill pill-wait"; vEl.textContent = "⚪ WAIT 静默观望";
-      }
-      refreshTotemTexture(st);
-      refreshTickerBanner(st);
-    }
-
-    async function fetchOfficeState() {
-      try {
-        const res = await fetch("data/office_state.json?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        officeState = await res.json();
-        updateHUD(officeState);
-        loadWhiteboardChart(officeState.chart_url || "charts/latest.png");
-      } catch (e) {
-        updateHUD(officeState);
-      }
-      runSecurityAudit();
-    }
-
-    // ==================== 7 ARTICULATED 3D AI EMPLOYEES ====================
+    // ==================== 8 ARTICULATED 3D AI EMPLOYEES ====================
     const AGENT_DEFS = [
-      { id: "chartist",   name: "Alex",   title: "首席看图员",     color: "#38bdf8", suit: 0x1d4ed8, shirt: 0xe0f2fe, hair: 0x1e1b18, skin: 0xf1c29b, desk: { x: -7.4,  z: 3.16,  faceY: Math.PI }, meeting: { x: 5.8,  z: -7.2, faceY: 0.55,    stand: true } },
-      { id: "macro",      name: "Maya",   title: "宏观情报员",     color: "#f43f5e", suit: 0x9f1239, shirt: 0xffe4e6, hair: 0x2c1a12, skin: 0xf5cba7, desk: { x: -1.8,  z: 3.16,  faceY: Math.PI }, meeting: { x: 7.4,  z: -4.38, faceY: Math.PI, stand: false } },
-      { id: "strategist", name: "Victor", title: "策略总监",       color: "#fbbf24", suit: 0x1e293b, shirt: 0xfef3c7, hair: 0x332b24, skin: 0xedc098, desk: { x: -7.4,  z: 7.16,  faceY: Math.PI }, meeting: { x: 9.4,  z: -7.22, faceY: 0,       stand: false } },
-      { id: "risk",       name: "Chloe",  title: "风控审核官",     color: "#10b981", suit: 0x065f46, shirt: 0xd1fae5, hair: 0x18181b, skin: 0xf3c6a5, desk: { x: -1.8,  z: 7.16,  faceY: Math.PI }, meeting: { x: 9.4,  z: -4.38, faceY: Math.PI, stand: false } },
-      { id: "security",   name: "Noah",   title: "网络安全官",     color: "#22d3ee", suit: 0x0f172a, shirt: 0x67e8f9, hair: 0x0f172a, skin: 0xeec4a0, desk: { x: -11.4, z: -4.84, faceY: Math.PI }, meeting: { x: 11.4, z: -7.22, faceY: 0,       stand: false } },
-      { id: "quant",      name: "Elena",  title: "量化数据师",     color: "#a78bfa", suit: 0x4c1d95, shirt: 0xede9fe, hair: 0x3b1f14, skin: 0xf6d0b1, desk: { x: -7.8,  z: -4.84, faceY: Math.PI }, meeting: { x: 7.4,  z: -7.22, faceY: 0,       stand: false } },
-      { id: "exec",       name: "Lucas",  title: "老板助理/执行官", color: "#f59e0b", suit: 0x78350f, shirt: 0xfef3c7, hair: 0x1c1917, skin: 0xf0c097, desk: { x: 6.2,   z: 3.36,  faceY: Math.PI }, meeting: { x: 11.4, z: -4.38, faceY: Math.PI, stand: false } }
+      { id: "chartist",   name: "Alex",   title: "首席看图员",     color: "#38bdf8", suit: 0x1d4ed8, shirt: 0xe0f2fe, hair: 0x1e1b18, skin: 0xf1c29b, desk: { x: -6.8,  z: 5.24,  faceY: Math.PI }, visitSpot: { x: -4.6, z: 5.0,  faceY: -Math.PI/2 }, meeting: { x: 8.2,  z: -9.0, faceY: 0.55,    stand: true } },
+      { id: "macro",      name: "Maya",   title: "宏观情报员",     color: "#f43f5e", suit: 0x9f1239, shirt: 0xffe4e6, hair: 0x2c1a12, skin: 0xf5cba7, desk: { x: 0.6,   z: 5.24,  faceY: Math.PI }, visitSpot: { x: 2.7,  z: 5.0,  faceY: -Math.PI/2 }, meeting: { x: 9.8,  z: -6.08, faceY: Math.PI, stand: false } },
+      { id: "strategist", name: "Victor", title: "策略总监",       color: "#fbbf24", suit: 0x1e293b, shirt: 0xfef3c7, hair: 0x332b24, skin: 0xedc098, desk: { x: -6.8,  z: 10.24, faceY: Math.PI }, visitSpot: { x: -4.6, z: 10.0, faceY: -Math.PI/2 }, meeting: { x: 11.5, z: -9.12, faceY: 0,       stand: false } },
+      { id: "risk",       name: "Chloe",  title: "风控审核官",     color: "#10b981", suit: 0x065f46, shirt: 0xd1fae5, hair: 0x18181b, skin: 0xf3c6a5, desk: { x: 0.6,   z: 10.24, faceY: Math.PI }, visitSpot: { x: 2.7,  z: 10.0, faceY: -Math.PI/2 }, meeting: { x: 11.5, z: -6.08, faceY: Math.PI, stand: false } },
+      { id: "backtest",   name: "Liam",   title: "量化回测总监",   color: "#a78bfa", suit: 0x5b21b6, shirt: 0xede9fe, hair: 0x271a14, skin: 0xf0c5a0, desk: { x: -0.6,  z: -5.96, faceY: Math.PI }, visitSpot: { x: 1.8,  z: -6.0, faceY: -Math.PI/2 }, meeting: { x: 9.8,  z: -9.12, faceY: 0,       stand: false } },
+      { id: "security",   name: "Noah",   title: "网络安全官",     color: "#22d3ee", suit: 0x0f172a, shirt: 0x67e8f9, hair: 0x0f172a, skin: 0xeec4a0, desk: { x: -14.2, z: -5.96, faceY: Math.PI }, visitSpot: { x: -12.3,z: -5.9, faceY: -Math.PI/2 }, meeting: { x: 13.2, z: -9.12, faceY: 0,       stand: false } },
+      { id: "quant",      name: "Elena",  title: "量化数据师",     color: "#60a5fa", suit: 0x1e3a8a, shirt: 0xdbeafe, hair: 0x3b1f14, skin: 0xf6d0b1, desk: { x: -10.4, z: -5.96, faceY: Math.PI }, visitSpot: { x: -8.6, z: -5.9, faceY: -Math.PI/2 }, meeting: { x: 13.2, z: -6.08, faceY: Math.PI, stand: false } },
+      { id: "exec",       name: "Lucas",  title: "老板助理/执行官", color: "#f59e0b", suit: 0x78350f, shirt: 0xfef3c7, hair: 0x1c1917, skin: 0xf0c097, desk: { x: 8.8,   z: 5.24,  faceY: Math.PI }, visitSpot: { x: 10.9, z: 5.0,  faceY: -Math.PI/2 }, meeting: { x: 14.9, z: -6.08, faceY: Math.PI, stand: false } }
     ];
 
     const labelsLayer = document.getElementById("labels-layer");
-    const agents = [], clickableMeshes = [screenChartMesh, totemScr, socWallMesh, holoShield];
+    const agents = [];
+    const clickableMeshes = [screenChartMesh, totemScr, socWallMesh, holoShield, btWallMesh].concat(btHoloBars);
 
     function createAgentMesh(def) {
       const root = new THREE.Group(), bodyGroup = new THREE.Group(); root.add(bodyGroup);
-      const sh = put(new THREE.Mesh(new THREE.CircleGeometry(0.36, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 })), 0, 0.02, 0, false, root);
+      const sh = put(new THREE.Mesh(new THREE.CircleGeometry(0.38, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3 })), 0, 0.02, 0, false, root);
       sh.rotation.x = -Math.PI / 2;
-      const suitMat = new THREE.MeshStandardMaterial({ color: def.suit, roughness: 0.62 });
+      const suitMat = new THREE.MeshStandardMaterial({ color: def.suit, roughness: 0.6 });
       const pantsMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
       const skinMat = new THREE.MeshStandardMaterial({ color: def.skin, roughness: 0.6 });
       const hairMat = new THREE.MeshStandardMaterial({ color: def.hair, roughness: 0.85 });
@@ -1041,7 +1294,9 @@
       put(new THREE.Mesh(new THREE.SphereGeometry(0.20, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat), 0, 0.03, 0, false, head);
       [-0.065, 0.065].forEach(ex => put(new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), new THREE.MeshBasicMaterial({ color: 0x0f172a })), ex, 0.01, 0.175, false, head));
       if (def.id === "security") {
-        put(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.055, 0.06), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.7 })), 0, 0.015, 0.175, false, head);
+        put(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.055, 0.06), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.72 })), 0, 0.015, 0.175, false, head);
+      } else if (def.id === "backtest") {
+        put(new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.048, 0.05), new THREE.MeshBasicMaterial({ color: 0xc4b5fd, transparent: true, opacity: 0.65 })), 0, 0.015, 0.175, false, head);
       }
       bodyGroup.add(head);
 
@@ -1051,7 +1306,12 @@
       root.rotation.y = def.desk.faceY;
       put(root, def.desk.x, 0, def.desk.z);
 
-      return { def, root, bodyGroup, legL, legR, armL, armR, head, handMug, tag, bubbleEl: tag.querySelector(".speech-bubble"), waypoints: [], state: "SITTING", targetFaceY: def.desk.faceY, finalState: "SITTING", bubbleTimer: 0, walkPhase: Math.random() * 6 };
+      return {
+        def, root, bodyGroup, legL, legR, armL, armR, head, handMug, tag,
+        bubbleEl: tag.querySelector(".speech-bubble"), waypoints: [],
+        state: "SITTING", targetFaceY: def.desk.faceY, finalState: "SITTING",
+        bubbleTimer: 0, walkPhase: Math.random() * 6, busy: false, onArrive: null
+      };
     }
     AGENT_DEFS.forEach(d => agents.push(createAgentMesh(d)));
 
@@ -1062,119 +1322,256 @@
       agent.bubbleTimer = dur || 5.4;
     }
 
-    function sendAgentTo(agent, dx, dz, faceY, finalState) {
+    function roomOf(x, z) {
+      if (z < -2.6) {
+        if (x < -6.6) return "soc";
+        if (x < 5.4) return "bt";
+        return "conf";
+      }
+      return "open";
+    }
+    const DOOR_X = { soc: -8.5, bt: -0.6, conf: 8.0 };
+
+    function sendAgentTo(agent, dx, dz, faceY, finalState, onArrive) {
       const cx = agent.root.position.x, cz = agent.root.position.z;
-      const inSoc = cx < -5.2 && cz < -2.4, toSoc = dx < -5.2 && dz < -2.4;
-      const inConf = cx > 3.4 && cz < -1.2, toConf = dx > 3.4 && dz < -1.2;
+      const rFrom = roomOf(cx, cz), rTo = roomOf(dx, dz);
       const pts = [];
 
-      if (inSoc && !toSoc) pts.push({ x: -6.6, z: -3.4 }, { x: -6.6, z: -0.2 });
-      else if (inConf && !toConf) pts.push({ x: 4.4, z: -3.2 }, { x: 2.0, z: -3.2 }, { x: 2.0, z: -0.2 });
-      else if (!inSoc && !inConf && (toSoc || toConf || Math.abs(cx - dx) > 4.5)) pts.push({ x: Math.max(-10.5, Math.min(8.5, cx)), z: -0.2 });
-
-      if (toSoc && !inSoc) pts.push({ x: -6.6, z: -0.2 }, { x: -6.6, z: -3.4 });
-      else if (toConf && !inConf) pts.push({ x: 2.0, z: -0.2 }, { x: 2.0, z: -3.2 }, { x: 4.4, z: -3.2 });
-      else if (!toSoc && !toConf && Math.abs(cx - dx) > 4.5) pts.push({ x: Math.max(-12.5, Math.min(8.5, dx)), z: -0.2 });
+      if (rFrom !== rTo) {
+        if (rFrom !== "open") {
+          pts.push({ x: DOOR_X[rFrom], z: -3.6 }, { x: DOOR_X[rFrom], z: -0.3 });
+        } else if (cz > 1.8) {
+          pts.push({ x: cx, z: 1.8 }, { x: cx, z: -0.3 });
+        }
+        if (rTo !== "open") {
+          pts.push({ x: DOOR_X[rTo], z: -0.3 }, { x: DOOR_X[rTo], z: -3.6 });
+        } else if (dz > 1.8) {
+          pts.push({ x: dx, z: -0.3 }, { x: dx, z: 1.8 });
+        }
+      } else if (rFrom === "open" && Math.abs(cx - dx) > 4.2 && cz > 2.5 && dz > 2.5) {
+        pts.push({ x: cx, z: 1.8 }, { x: dx, z: 1.8 });
+      }
 
       pts.push({ x: dx, z: dz });
-      agent.waypoints = pts; agent.state = "WALKING"; agent.targetFaceY = faceY; agent.finalState = finalState; agent.handMug.visible = false;
+      agent.waypoints = pts;
+      agent.state = "WALKING";
+      agent.targetFaceY = faceY;
+      agent.finalState = finalState;
+      agent.handMug.visible = false;
+      agent.onArrive = onArrive || null;
     }
 
-    // ==================== DIRECTOR & CHATTER ====================
+    // ==================== AUTHENTIC AUTONOMOUS OFFICE LIFE ====================
     const phasePill = document.getElementById("phase-pill");
-    let officeMode = "WORK", modeClock = 0, chatterClock = 2.5, meetingStep = 0, meetingClock = 0, breakCooldown = 14, patrolCooldown = 20;
+    const meetBtn = document.getElementById("btn-trigger-meeting");
+    let officeMode = "AUTONOMOUS";
+    let chatterClock = 4.0, eventClock = 9.0, meetingStep = 0, meetingClock = 0;
 
     function getLiveChatter(role) {
       const tfs = officeState.timeframes || {}, h1 = tfs.H1 || {}, h4 = tfs.H4 || {}, latest = officeState.latest || {};
+      const bt = btResult || runBacktestSimulation();
+      const sess = getGoldSessionInfo();
       const pool = {
-        chartist: [`正在核对 H1 实时结构，RSI14=${h1.rsi14 ?? "--"}，ATR=${h1.atr14 ?? "--"}。`, `H4 当前判定「${h4.trend || "扫描中"}」，紧盯关键支撑阻力。`],
-        macro: [(officeState.calendar && officeState.calendar.upcoming_high_usd && officeState.calendar.upcoming_high_usd[0]) ? `重点留意 ${officeState.calendar.upcoming_high_usd[0].title}（${officeState.calendar.upcoming_high_usd[0].myt} MYT）` : "正在扫描美联储动态与黄金宏观头条，暂未触发高危窗口。"],
-        strategist: [`当前多周期共振：${(officeState.confluence && officeState.confluence.label) || "分析中"}。`, latest.decision === "APPROVED" ? `最新 ${latest.action} 策略已通过审核，正准备发往老板手机！` : "宁可错过也不乱开单，等待高盈亏比结构成型。"],
-        risk: ["风控卫士 24h 在线：严格卡死 R:R ≥ 1.5 与高危数据避险期。", "手机安静模式运行中，没有明确 BUY/SELL 绝不打扰老板。"],
-        security: [
-          securityReport.overall === "ERR" ? "🚨 警报！检测到 GitHub Actions 异常，请老板点我查看 SOC 体检面板！" :
-          securityReport.overall === "WARN" ? `⚠️ 预警：${securityReport.priceFreshSummary.slice(0, 38)}` :
-          `🛡️ 巡检正常：GitHub Actions 健康，${securityReport.priceAgeMin != null ? `金价 ${securityReport.priceAgeMin} 分钟前已同步` : "休市保护中"}，零密钥泄露！`,
-          `🛡️ 刚复核完系统加密与云端工作流，整套管线运转稳健（${securityReport.checkedAtMyt.slice(11)} MYT）。`
+        chartist: [`正在复核 H1 结构，RSI14=${h1.rsi14 ?? "--"}，ATR=${h1.atr14 ?? "--"}。`, `H4 趋势「${h4.trend || "观察中"}」，关键位已画好，点我看实盘图。`],
+        macro: [
+          (officeState.calendar && officeState.calendar.upcoming_high_usd && officeState.calendar.upcoming_high_usd[0])
+            ? `留意美元高危事件：${officeState.calendar.upcoming_high_usd[0].title}（${officeState.calendar.upcoming_high_usd[0].myt} MYT）`
+            : `当前处于${sess.name}，流动性等级「${sess.level}」。`
         ],
-        quant: [`Twelve Data 三周期 K 线（D1/H4/H1）校验完成，现价 ${Number(officeState.price || 0).toFixed(2)}。`, `EMA50/200 与 Wilder RSI/ATR 指标流零异常，随时供策略团队调用。`],
-        exec: [latest.decision === "APPROVED" ? "已把最新高胜率开单卡片和实盘图同步发到老板 Telegram！" : "老板您好！总裁位已为您备好，本轮观望已启用静默免打扰。", "随时待命！需要查看完整报告可直接点右上角或大屏。"]
+        strategist: [`多周期共振：${(officeState.confluence && officeState.confluence.label) || "跟踪中"}。`, latest.decision === "APPROVED" ? `最新 ${latest.action} 计划已过审，老板可点我复核点位！` : "结构未走完前保持耐心，只做高盈亏比机会。"],
+        risk: ["点我可直接打开「🧮 黄金仓位计算器」，1 秒帮老板算出安全下单手数！", "严格执行单笔风控 ≤ 1.5%、盈亏比 ≥ 1.5R，保护老板本金安全。"],
+        backtest: [
+          `刚跑完 ${btConfig.trades} 笔黄金回测：模拟净收益 ${bt.retPct >= 0 ? "+" : ""}${bt.retPct.toFixed(1)}%，最大回撤 ${bt.maxDD.toFixed(1)}%。点我看曲线！`,
+          `系统实盘已累计分析 ${officeState.latest ? officeState.latest.meeting_id : 0} 轮，策略期望值 ${bt.expectancyR >= 0 ? "+" : ""}${bt.expectancyR.toFixed(2)}R。`
+        ],
+        security: [
+          securityReport.overall === "ERR" ? "🚨 警报！GitHub Actions 运行异常，请老板点我查看运维日志！" :
+          securityReport.overall === "WARN" ? `⚠️ 预警：${securityReport.priceFreshSummary.slice(0, 38)}` :
+          `🛡️ 巡检完毕：GitHub 云端与金价更新正常，零密钥泄露（${securityReport.checkedAtMyt.slice(11)} MYT）。`
+        ],
+        quant: [`Twelve Data 三周期 K 线（D1/H4/H1）校验完成，现价 $${Number(officeState.price || 0).toFixed(2)}。`, "EMA50/200 与 Wilder ATR/RSI 数据流零丢包，随时供回测室调用。"],
+        exec: [`老板好！当前${sess.name}，需要算仓位、跑回测或手动更新行情随时点我！`, latest.decision === "APPROVED" ? "最新开单图文已就绪，请老板审阅！" : "目前安静免打扰中，不刷屏打扰老板休息。"]
       };
-      const arr = pool[role] || ["正在工作中..."];
+      const arr = pool[role] || ["专注工作中..."];
       return arr[Math.floor(Math.random() * arr.length)];
     }
 
-    function startConferenceMeeting() {
-      officeMode = "MEETING"; modeClock = 0; meetingStep = 0; meetingClock = 4.0;
-      phasePill.textContent = "📊 玻璃战略会议室正在召开 7 人投研 & 网安复盘会 · 点击大屏看实盘图";
+    const COLLAB_SCENARIOS = [
+      {
+        visitor: "chartist", host: "strategist",
+        lines: () => [
+          `Victor，刚看了最新 H1/H4 收线，现价 $${Number(officeState.price || 0).toFixed(2)}，你看要不要等回踩再给老板发信号？`,
+          `同意 Alex，不追单！等结构确认、盈亏比够 1.5R 以上再报给老板。`
+        ]
+      },
+      {
+        visitor: "backtest", host: "risk",
+        lines: () => {
+          const bt = btResult || runBacktestSimulation();
+          return [
+            `Chloe，我刚测了 ${btConfig.trades} 笔样本，按 ${btConfig.riskPct}% 风控最大回撤仅 ${bt.maxDD.toFixed(1)}%，盈利因子 ${bt.pf.toFixed(2)}。`,
+            `漂亮 Liam！我把安全建议仓位同步到老板的「🧮 仓位计算器」里了。`
+          ];
+        }
+      },
+      {
+        visitor: "macro", host: "strategist",
+        lines: () => [
+          `Victor，当前是${getGoldSessionInfo().name}，美元头条我一直在盯，有异动马上同步。`,
+          `太好了 Maya，高危数据前 45 分钟记得帮我把风控开关拉紧。`
+        ]
+      },
+      {
+        visitor: "security", host: "quant",
+        lines: () => [
+          `Elena，我刚查了 GitHub Actions 状态（${securityReport.ghStatus}），你那边 Twelve Data 价格流稳不稳？`,
+          `很稳 Noah！三周期 K 线和 ATR 全部实时校准，没有空值。`
+        ]
+      },
+      {
+        visitor: "exec", host: "backtest",
+        lines: () => [
+          `Liam，老板等会儿可能想看历史信号胜率和自定义回测，大屏数据准备好了吗？`,
+          `随时就绪 Lucas！老板点我或点回测实验室大屏就能直接调参数跑曲线。`
+        ]
+      }
+    ];
+
+    function triggerOrganicCollaboration() {
+      const valid = COLLAB_SCENARIOS.filter(sc => {
+        const v = agents.find(a => a.def.id === sc.visitor);
+        const h = agents.find(a => a.def.id === sc.host);
+        return v && h && !v.busy && !h.busy && v.state === "SITTING" && h.state === "SITTING";
+      });
+      if (!valid.length) return false;
+      const sc = valid[Math.floor(Math.random() * valid.length)];
+      const v = agents.find(a => a.def.id === sc.visitor);
+      const h = agents.find(a => a.def.id === sc.host);
+      v.busy = true; h.busy = true;
+      const pairLines = sc.lines();
+      say(v, `我去找 ${h.def.name} 核对一下数据 💬`, 3.0);
+      sendAgentTo(v, h.def.visitSpot.x, h.def.visitSpot.z, h.def.visitSpot.faceY, "TALKING", () => {
+        if (officeMode !== "AUTONOMOUS") { v.busy = false; h.busy = false; return; }
+        say(v, pairLines[0], 5.2);
+        setTimeout(() => {
+          if (officeMode !== "AUTONOMOUS") { v.busy = false; h.busy = false; return; }
+          say(h, pairLines[1], 5.2);
+          setTimeout(() => {
+            v.busy = false; h.busy = false;
+            if (officeMode === "AUTONOMOUS") sendAgentTo(v, v.def.desk.x, v.def.desk.z, v.def.desk.faceY, "SITTING");
+          }, 5000);
+        }, 4200);
+      });
+      return true;
+    }
+
+    function triggerCoffeeBreak() {
+      const pool = agents.filter(a => !a.busy && a.state === "SITTING" && a.def.id !== "security");
+      const c = pool[Math.floor(Math.random() * pool.length)];
+      if (!c) return;
+      c.busy = true;
+      say(c, "去咖啡吧拉杯意式浓缩，顺便活动一下 ☕", 3.4);
+      sendAgentTo(c, -16.2, 4.9, -Math.PI / 2, "COFFEE", () => {
+        setTimeout(() => {
+          c.busy = false;
+          if (officeMode === "AUTONOMOUS" && c.state === "COFFEE") {
+            say(c, "能量满格，回工位继续帮老板盯盘！", 3.4);
+            sendAgentTo(c, c.def.desk.x, c.def.desk.z, c.def.desk.faceY, "SITTING");
+          }
+        }, 7000);
+      });
+    }
+
+    function triggerLabOrSocCheck() {
+      const pickSoc = Math.random() < 0.55;
+      const ag = agents.find(a => a.def.id === (pickSoc ? "security" : "backtest"));
+      if (!ag || ag.busy || ag.state !== "SITTING") return;
+      ag.busy = true;
+      if (pickSoc) {
+        say(ag, "我去机柜和 SOC 大屏做一次安全巡检 🛡️", 3.4);
+        sendAgentTo(ag, -16.4, -9.2, -Math.PI / 2, "PRESENTING", () => {
+          runSecurityAudit();
+          say(ag, getLiveChatter("security"), 5.5, securityReport.overall !== "OK");
+          setTimeout(() => {
+            ag.busy = false;
+            if (officeMode === "AUTONOMOUS") sendAgentTo(ag, ag.def.desk.x, ag.def.desk.z, ag.def.desk.faceY, "SITTING");
+          }, 5500);
+        });
+      } else {
+        say(ag, "我去大屏核对一下最新策略回测曲线 🔬", 3.4);
+        sendAgentTo(ag, -0.6, -11.4, Math.PI, "PRESENTING", () => {
+          say(ag, getLiveChatter("backtest"), 5.5);
+          setTimeout(() => {
+            ag.busy = false;
+            if (officeMode === "AUTONOMOUS") sendAgentTo(ag, ag.def.desk.x, ag.def.desk.z, ag.def.desk.faceY, "SITTING");
+          }, 5500);
+        });
+      }
+    }
+
+    function triggerBossBriefing() {
+      const lucas = agents.find(a => a.def.id === "exec");
+      if (!lucas || lucas.busy || lucas.state !== "SITTING") return;
+      lucas.busy = true;
+      sendAgentTo(lucas, 12.6, 6.8, Math.PI / 2.6, "TALKING", () => {
+        say(lucas, getLiveChatter("exec"), 5.5);
+        setTimeout(() => {
+          lucas.busy = false;
+          if (officeMode === "AUTONOMOUS") sendAgentTo(lucas, lucas.def.desk.x, lucas.def.desk.z, lucas.def.desk.faceY, "SITTING");
+        }, 5500);
+      });
+    }
+
+    function startConferenceMeeting(reasonText) {
+      officeMode = "MEETING"; meetingStep = 0; meetingClock = 3.2;
+      meetBtn.textContent = "⏹ 散会回岗";
+      phasePill.textContent = reasonText || "📊 应老板要求召开 8 人投研简报会 · 会后员工自动回到各自岗位";
       const v = agents.find(a => a.def.id === "strategist");
-      if (v) say(v, "各位，请到玻璃战略会议室，我们过一下最新 XAU/USD 行情与系统健康状况！", 3.8);
-      agents.forEach(a => sendAgentTo(a, a.def.meeting.x, a.def.meeting.z, a.def.meeting.faceY, a.def.meeting.stand ? "PRESENTING" : "SITTING"));
+      if (v) say(v, "各位，老板召集我们去会议室做一次快速简报，马上集合！", 3.6);
+      agents.forEach(a => {
+        a.busy = true;
+        sendAgentTo(a, a.def.meeting.x, a.def.meeting.z, a.def.meeting.faceY, a.def.meeting.stand ? "PRESENTING" : "SITTING");
+      });
     }
 
     function endConferenceMeeting() {
-      officeMode = "WORK"; modeClock = 0; chatterClock = 3;
-      phasePill.textContent = officeState.market_open === false
-        ? "🌙 周末休市复盘中 · Noah 持续守护 GitHub 与系统安全"
-        : "💼 7 人旗舰投研团队 24h 云端运转中 · 仅高胜率开单才推送手机";
-      agents.forEach(a => sendAgentTo(a, a.def.desk.x, a.def.desk.z, a.def.desk.faceY, "SITTING"));
-    }
-
-    function triggerPantryBreak() {
-      const pool = agents.filter(a => a.state === "SITTING" && a.def.id !== "security");
-      const c = pool[Math.floor(Math.random() * pool.length)];
-      if (!c) return;
-      say(c, "去咖啡吧台打杯手冲提提神 ☕", 3.5);
-      sendAgentTo(c, -12.6, 3.6, -Math.PI / 2, "COFFEE");
-      setTimeout(() => {
-        if (officeMode === "WORK" && c.state === "COFFEE") {
-          say(c, "咖啡到手，回工位继续盯下一根 H1 收线！", 3.5);
-          sendAgentTo(c, c.def.desk.x, c.def.desk.z, c.def.desk.faceY, "SITTING");
-        }
-      }, 9500);
-    }
-
-    function triggerSecurityPatrol() {
-      const noah = agents.find(a => a.def.id === "security");
-      if (!noah || noah.state !== "SITTING") return;
-      say(noah, "我去机柜和 SOC 监控墙做一次实时安全巡检 🛡️", 3.6);
-      sendAgentTo(noah, -12.8, -7.6, -Math.PI / 2, "PRESENTING");
-      setTimeout(() => {
-        if (officeMode === "WORK" && noah.state === "PRESENTING") {
-          runSecurityAudit();
-          say(noah, getLiveChatter("security"), 5.5, securityReport.overall !== "OK");
-          sendAgentTo(noah, noah.def.desk.x, noah.def.desk.z, noah.def.desk.faceY, "SITTING");
-        }
-      }, 7500);
+      officeMode = "AUTONOMOUS"; chatterClock = 4.0; eventClock = 10.0;
+      meetBtn.textContent = "▶ 召集开会";
+      phasePill.textContent = "💼 8 人自主投研团队日常办公中 · 员工会自主协作交流，点击任意员工获取专属协助";
+      agents.forEach(a => {
+        a.busy = false;
+        sendAgentTo(a, a.def.desk.x, a.def.desk.z, a.def.desk.faceY, "SITTING");
+      });
     }
 
     function buildMeetingScript() {
-      const base = (officeState.latest && officeState.latest.dialogue) ? [...officeState.latest.dialogue] : [...FALLBACK_STATE.latest.dialogue];
-      if (!base.some(x => x.role === "security")) {
-        base.push({ role: "quant", text: getLiveChatter("quant") });
-        base.push({ role: "security", text: getLiveChatter("security") });
-        base.push({ role: "exec", text: getLiveChatter("exec") });
-      }
+      const base = (officeState.latest && officeState.latest.dialogue) ? officeState.latest.dialogue.slice() : FALLBACK_STATE.latest.dialogue.slice();
+      if (!base.some(x => x.role === "backtest")) base.push({ role: "backtest", text: getLiveChatter("backtest") });
+      if (!base.some(x => x.role === "security")) base.push({ role: "security", text: getLiveChatter("security") });
+      if (!base.some(x => x.role === "exec")) base.push({ role: "exec", text: getLiveChatter("exec") });
       return base;
     }
 
     function tickDirector(dt) {
-      modeClock += dt;
-      if (officeMode === "WORK") {
+      if (officeMode === "AUTONOMOUS") {
         chatterClock -= dt;
         if (chatterClock <= 0) {
-          const idle = agents.filter(a => a.state === "SITTING");
+          const idle = agents.filter(a => !a.busy && a.state === "SITTING");
           if (idle.length) {
             const p = idle[Math.floor(Math.random() * idle.length)];
-            say(p, getLiveChatter(p.def.id), 5.2, p.def.id === "security" && securityReport.overall !== "OK");
+            say(p, getLiveChatter(p.def.id), 5.0, p.def.id === "security" && securityReport.overall !== "OK");
           }
-          chatterClock = 5.5;
+          chatterClock = 7.5;
         }
-        breakCooldown -= dt;
-        if (breakCooldown <= 0) { triggerPantryBreak(); breakCooldown = 22; }
-        patrolCooldown -= dt;
-        if (patrolCooldown <= 0) { triggerSecurityPatrol(); patrolCooldown = 26; }
-        if (modeClock >= 42) startConferenceMeeting();
+        eventClock -= dt;
+        if (eventClock <= 0) {
+          const r = Math.random();
+          if (r < 0.48) triggerOrganicCollaboration();
+          else if (r < 0.72) triggerCoffeeBreak();
+          else if (r < 0.90) triggerLabOrSocCheck();
+          else triggerBossBriefing();
+          eventClock = 13 + Math.random() * 6;
+        }
       } else if (officeMode === "MEETING" && agents.every(a => a.state !== "WALKING")) {
         meetingClock -= dt;
         if (meetingClock <= 0) {
@@ -1182,28 +1579,180 @@
           if (meetingStep < dlg.length) {
             const line = dlg[meetingStep];
             const sp = agents.find(a => a.def.id === line.role) || agents[meetingStep % agents.length];
-            say(sp, line.text, 5.2, sp.def.id === "security" && securityReport.overall !== "OK");
-            meetingStep++; meetingClock = 5.2;
+            say(sp, line.text, 4.8, sp.def.id === "security" && securityReport.overall !== "OK");
+            meetingStep++; meetingClock = 4.6;
           } else { endConferenceMeeting(); }
         }
       }
     }
 
-    // ==================== DRAWER ====================
+    // ==================== BOSS PRACTICAL WORKBENCH DRAWER ====================
     const drawer = document.getElementById("report-drawer");
     const drawerContent = document.getElementById("drawer-content");
     const drawerTitle = document.getElementById("drawer-title");
-    const tabTrade = document.getElementById("tab-trade");
-    const tabSec = document.getElementById("tab-sec");
+    const tabs = {
+      trade: document.getElementById("tab-trade"),
+      backtest: document.getElementById("tab-backtest"),
+      calc: document.getElementById("tab-calc"),
+      sec: document.getElementById("tab-sec")
+    };
+
+    function updateCalcLiveOutputs() {
+      const bal = Math.max(10, Number(document.getElementById("c-bal").value) || 10000);
+      const rp = Math.min(20, Math.max(0.1, Number(document.getElementById("c-rp").value) || 1.0));
+      const dir = document.getElementById("c-dir").value;
+      const ent = Number(document.getElementById("c-ent").value) || 2650;
+      const sl = Number(document.getElementById("c-sl").value) || 2640;
+      const tp = Number(document.getElementById("c-tp").value) || 2670;
+      calcState.balance = bal; calcState.riskPct = rp; calcState.direction = dir;
+      calcState.entry = ent; calcState.sl = sl; calcState.tp = tp;
+
+      const riskUsd = bal * (rp / 100);
+      const slDist = Math.abs(ent - sl);
+      const tpDist = Math.abs(tp - ent);
+      const lots = slDist > 0 ? (riskUsd / (slDist * 100)) : 0;
+      const rewardUsd = lots * tpDist * 100;
+      const rr = slDist > 0 ? (tpDist / slDist) : 0;
+      const dirValid = dir === "BUY" ? (sl < ent && tp > ent) : (sl > ent && tp < ent);
+      const advice = !dirValid
+        ? "⚠️ 止损/止盈方向与买卖方向不符，请检查价位！"
+        : (rp > 2 ? "⚠️ 单笔风险超过 2%，建议控制在 0.5%～1.5% 防止连亏伤本金。" :
+          (rr < 1.5 ? "🟡 当前盈亏比低于 1.5R，按风控纪律建议优化入场价或放弃此单。" : "✅ 仓位与盈亏比完全符合机构风控标准，可执行！"));
+
+      document.getElementById("out-lots").textContent = `${lots.toFixed(2)} 手`;
+      const rrEl = document.getElementById("out-rr");
+      rrEl.textContent = `${rr.toFixed(2)} R`;
+      rrEl.style.color = rr >= 1.5 ? "#fbbf24" : "#f87171";
+      document.getElementById("out-loss").textContent = `-$${riskUsd.toFixed(2)}（距 $${slDist.toFixed(2)}）`;
+      document.getElementById("out-win").textContent = `+$${rewardUsd.toFixed(2)}（距 $${tpDist.toFixed(2)}）`;
+      document.getElementById("out-advice").textContent = advice;
+    }
 
     function renderDrawerContent() {
-      tabTrade.classList.toggle("active", activeTab === "trade");
-      tabSec.classList.toggle("active", activeTab === "sec");
+      Object.keys(tabs).forEach(k => tabs[k].classList.toggle("active", activeTab === k));
+
+      if (activeTab === "backtest") {
+        drawerTitle.textContent = "🔬 Dr. Liam · 量化回测实验室与历史战绩";
+        const res = btResult || runBacktestSimulation();
+        const hs = computeRealHistoryStats();
+        const presetBtns = Object.keys(BT_PRESETS).map(k =>
+          `<button class="preset-chip ${btConfig.preset === k ? "active" : ""}" data-preset="${k}">${BT_PRESETS[k].label}</button>`
+        ).join("");
+        const trackedHtml = hs.tracked.length
+          ? hs.tracked.slice(0, 8).map(t => `
+            <div class="history-item">
+              <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+                <strong>#${t.id} · ${t.action} (${t.decision})</strong>
+                <span style="color:${t.status.includes("✅") || t.status.includes("浮盈") ? "#34d399" : (t.status.includes("❌") ? "#f87171" : "#fbbf24")};font-weight:700;">${t.status}</span>
+              </div>
+              <div style="color:#94a3b8;">均价 ${t.entryMid.toFixed(1)} ｜ SL ${t.sl} ｜ TP1 ${t.tp1} ｜ ${t.time}</div>
+            </div>`).join("")
+          : `<div style="font-size:12px;color:#94a3b8;">云端目前以观望为主（共记录 ${hs.total} 轮分析：BUY ${hs.buys} / SELL ${hs.sells} / WAIT ${hs.waits}），出现开单信号后 Liam 会自动在这里追踪每一笔的实盘胜负与盈亏。</div>`;
+
+        drawerContent.innerHTML = `
+          <div class="section-box" style="margin-top:0;border-color:rgba(167,139,250,0.45);">
+            <div class="section-title"><span style="color:#c4b5fd;">📈 策略资金曲线模拟器（同步投影到 3D 回测大屏）</span></div>
+            <div class="preset-row">${presetBtns}</div>
+            <canvas class="bt-canvas" id="drawer-bt-canvas" width="440" height="175"></canvas>
+            <div class="trade-grid-3">
+              <div class="kv"><div class="k">模拟净收益</div><div class="v" style="color:${res.netProfit >= 0 ? "#34d399" : "#f87171"}">${res.retPct >= 0 ? "+" : ""}${res.retPct.toFixed(1)}%</div></div>
+              <div class="kv"><div class="k">最大回撤 DD</div><div class="v" style="color:#fbbf24">-${res.maxDD.toFixed(1)}%</div></div>
+              <div class="kv"><div class="k">盈利因子 PF</div><div class="v" style="color:#38bdf8">${res.pf.toFixed(2)}</div></div>
+              <div class="kv"><div class="k">单笔期望值</div><div class="v">${res.expectancyR >= 0 ? "+" : ""}${res.expectancyR.toFixed(2)}R</div></div>
+              <div class="kv"><div class="k">最大连亏</div><div class="v">${res.maxLoseStreak} 笔</div></div>
+              <div class="kv"><div class="k">建议单笔风控</div><div class="v" style="color:#34d399">${res.safeRisk}%</div></div>
+            </div>
+            <div class="form-grid" style="margin-top:10px;">
+              <div class="field"><label>初始本金 ($ USD)</label><input type="number" id="bt-cap" value="${btConfig.capital}" step="500" /></div>
+              <div class="field"><label>单笔风险 (%)</label><input type="number" id="bt-risk" value="${btConfig.riskPct}" step="0.25" min="0.2" max="10" /></div>
+              <div class="field"><label>策略预估胜率 (%)</label><input type="number" id="bt-wr" value="${btConfig.winRate}" step="1" min="15" max="85" /></div>
+              <div class="field"><label>目标盈亏比 (R)</label><input type="number" id="bt-rr" value="${btConfig.rr}" step="0.1" min="0.8" max="6" /></div>
+            </div>
+            <button class="action-btn purple" id="btn-run-bt">⚡ 让 Liam 重新跑回测（含黄金点差损耗）</button>
+          </div>
+
+          <div class="section-box">
+            <div class="section-title"><span>🧾 本系统实盘历史信号追踪（实时比对现价 $${Number(officeState.price || 0).toFixed(2)}）</span></div>
+            <div class="trade-grid-3" style="margin-bottom:10px;margin-top:0;">
+              <div class="kv"><div class="k">累计分析</div><div class="v">${hs.total} 轮</div></div>
+              <div class="kv"><div class="k">通过信号</div><div class="v" style="color:#34d399">${hs.approved} 笔</div></div>
+              <div class="kv"><div class="k">风控拦截</div><div class="v" style="color:#fbbf24">${hs.vetoed} 笔</div></div>
+            </div>
+            ${trackedHtml}
+          </div>`;
+
+        drawEquityCanvas(document.getElementById("drawer-bt-canvas"), res, false);
+        drawerContent.querySelectorAll(".preset-chip").forEach(btn => {
+          btn.onclick = () => {
+            const p = BT_PRESETS[btn.dataset.preset];
+            Object.assign(btConfig, p, { preset: btn.dataset.preset });
+            runBacktestSimulation();
+            renderDrawerContent();
+            const liam = agents.find(a => a.def.id === "backtest");
+            if (liam) say(liam, `已切换「${p.label}」回测模型，模拟收益 ${btResult.retPct >= 0 ? "+" : ""}${btResult.retPct.toFixed(1)}%！`, 4.8);
+          };
+        });
+        document.getElementById("btn-run-bt").onclick = () => {
+          btConfig.capital = Number(document.getElementById("bt-cap").value) || 10000;
+          btConfig.riskPct = Number(document.getElementById("bt-risk").value) || 1.0;
+          btConfig.winRate = Number(document.getElementById("bt-wr").value) || 48;
+          btConfig.rr = Number(document.getElementById("bt-rr").value) || 2.0;
+          btConfig.seed = Math.floor(Math.random() * 9000) + 100;
+          runBacktestSimulation();
+          renderDrawerContent();
+          const liam = agents.find(a => a.def.id === "backtest");
+          if (liam) say(liam, `新回测完成！最终权益 $${Math.round(btResult.equity).toLocaleString()}，最大回撤 ${btResult.maxDD.toFixed(1)}%。`, 5.0);
+        };
+        return;
+      }
+
+      if (activeTab === "calc") {
+        drawerTitle.textContent = "🧮 Chloe · XAU/USD 黄金仓位与风控计算器";
+        drawerContent.innerHTML = `
+          <div class="section-box" style="margin-top:0;border-color:rgba(16,185,129,0.45);">
+            <div class="section-title">
+              <span style="color:#34d399;">⚖️ 黄金 1 标准手 = 100 盎司（波动 $1 = $100）实时测算</span>
+              <button class="mini-btn gold" id="btn-calc-autofill">填入最新价位</button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>账户本金 ($ USD)</label><input type="number" id="c-bal" value="${calcState.balance}" step="500" /></div>
+              <div class="field"><label>单笔愿承担风险 (%)</label><input type="number" id="c-rp" value="${calcState.riskPct}" step="0.25" min="0.1" max="20" /></div>
+              <div class="field"><label>交易方向</label>
+                <select id="c-dir">
+                  <option value="BUY" ${calcState.direction === "BUY" ? "selected" : ""}>🟢 BUY 做多</option>
+                  <option value="SELL" ${calcState.direction === "SELL" ? "selected" : ""}>🔴 SELL 做空</option>
+                </select>
+              </div>
+              <div class="field"><label>入场价 (Entry)</label><input type="number" id="c-ent" value="${calcState.entry}" step="0.5" /></div>
+              <div class="field"><label>止损价 (Stop Loss)</label><input type="number" id="c-sl" value="${calcState.sl}" step="0.5" /></div>
+              <div class="field"><label>止盈价 (Take Profit)</label><input type="number" id="c-tp" value="${calcState.tp}" step="0.5" /></div>
+            </div>
+            <div class="trade-grid" style="margin-top:12px;">
+              <div class="kv" style="border-color:rgba(52,211,153,0.45);"><div class="k">建议下单手数 (Standard Lots)</div><div class="v" id="out-lots" style="font-size:20px;color:#34d399;">--</div></div>
+              <div class="kv"><div class="k">实际盈亏比 (R:R)</div><div class="v" id="out-rr" style="font-size:20px;color:#fbbf24;">--</div></div>
+              <div class="kv"><div class="k">止损最大亏损</div><div class="v" id="out-loss" style="color:#f87171">--</div></div>
+              <div class="kv"><div class="k">止盈预计盈利</div><div class="v" id="out-win" style="color:#34d399">--</div></div>
+            </div>
+            <div style="margin-top:10px;padding:9px 11px;border-radius:9px;background:rgba(9,15,29,0.75);font-size:12.5px;color:#e2e8f0;line-height:1.5;">
+              <strong>Chloe 风控意见：</strong><span id="out-advice"></span>
+            </div>
+          </div>`;
+
+        ["c-bal", "c-rp", "c-dir", "c-ent", "c-sl", "c-tp"].forEach(id => {
+          document.getElementById(id).addEventListener("input", updateCalcLiveOutputs);
+          document.getElementById(id).addEventListener("change", updateCalcLiveOutputs);
+        });
+        document.getElementById("btn-calc-autofill").onclick = () => { prefillCalcFromSignal(); renderDrawerContent(); };
+        updateCalcLiveOutputs();
+        return;
+      }
 
       if (activeTab === "sec") {
         drawerTitle.textContent = "🛡️ Noah · 网络安全与 GitHub 运维中心";
+        const sess = getGoldSessionInfo();
         const badgeCls = s => s === "ERR" ? "tag-err" : ((s === "WARN" || s === "UNKNOWN") ? "tag-warn" : "tag-ok");
         const badgeTxt = s => s === "ERR" ? "🔴 异常" : (s === "WARN" ? "🟡 预警" : (s === "RUNNING" ? "🔵 运行中" : (s === "CLOSED" ? "🌙 休市" : (s === "UNKNOWN" ? "⚪ 待检测" : "🟢 正常"))));
+        const ghActionsUrl = securityReport.repoSlug ? `https://github.com/${securityReport.repoSlug}/actions` : "https://github.com";
 
         const runsHtml = securityReport.ghRuns.length
           ? securityReport.ghRuns.map(r => `
@@ -1220,6 +1769,15 @@
           : `<div style="font-size:12px;color:#94a3b8">${securityReport.ghSummary}</div>`;
 
         drawerContent.innerHTML = `
+          <div class="section-box" style="margin-top:0;border-color:rgba(56,189,248,0.4);">
+            <div class="section-title">
+              <span>🌍 全球黄金交易时段雷达</span>
+              <a class="mini-btn gold" href="${ghActionsUrl}" target="_blank">🚀 直达 GitHub 手动更新 ↗</a>
+            </div>
+            <div style="font-size:13.5px;font-weight:700;color:#fef3c7;">${sess.name}</div>
+            <div style="font-size:12px;color:#94a3b8;margin-top:3px;">${sess.sub} ｜ 亚洲 07-15 · 伦敦 15-23 · 纽约 20-04 (MYT)</div>
+          </div>
+
           <div class="section-box" style="border-color:${securityReport.overall === "ERR" ? "rgba(239,68,68,0.6)" : (securityReport.overall === "WARN" ? "rgba(245,158,11,0.55)" : "rgba(16,185,129,0.45)")}">
             <div class="section-title">
               <span>🛡️ 实时安全与健康总评（${securityReport.repoSlug || "本地预览"}）</span>
@@ -1246,6 +1804,7 @@
               <span class="${badgeCls(securityReport.secStatus)}">${badgeTxt(securityReport.secStatus)}</span>
             </div>
           </div>
+
           <div class="section-box">
             <div class="section-title"><span>⚙️ GitHub Actions 最近云端执行记录</span><span style="color:#94a3b8;font-weight:400;">巡检 ${securityReport.checkedAtMyt}</span></div>
             ${runsHtml}
@@ -1255,13 +1814,17 @@
         return;
       }
 
+      // ---- TAB 1: TRADE RESEARCH REPORT ----
       const st = officeState, latest = st.latest || {}, sp = latest.setup, tfs = st.timeframes || {};
-      drawerTitle.textContent = drawerFocusRole ? `👤 ${drawerFocusRole.name} · ${drawerFocusRole.title} 汇报` : `📊 投研室报告 · 会议 #${latest.meeting_id || 0}`;
+      drawerTitle.textContent = drawerFocusRole ? `👤 ${drawerFocusRole.name} · ${drawerFocusRole.title} 汇报` : `📊 黄金投研报告 · 会议 #${latest.meeting_id || 0}`;
       let tradeHtml = "";
       if (sp) {
         const isBuy = sp.direction === "BUY";
         tradeHtml = `<div class="section-box" style="border-color:${isBuy ? "rgba(16,185,129,0.5)" : "rgba(239,68,68,0.5)"}">
-          <div class="section-title">${isBuy ? "🟢 做多 BUY" : "🔴 做空 SELL"} · ${latest.decision === "APPROVED" ? "质检通过" : "风控拦截"}</div>
+          <div class="section-title">
+            <span>${isBuy ? "🟢 做多 BUY" : "🔴 做空 SELL"} · ${latest.decision === "APPROVED" ? "质检通过" : "风控拦截"}</span>
+            <button class="mini-btn gold" id="btn-jump-calc">🧮 用此点位算手数</button>
+          </div>
           <div class="trade-grid">
             <div class="kv"><div class="k">入场区间</div><div class="v">${sp.entry_low} – ${sp.entry_high}</div></div>
             <div class="kv"><div class="k">止损 SL</div><div class="v" style="color:#f87171">${sp.sl}</div></div>
@@ -1273,36 +1836,96 @@
         const m = tfs[k] || {};
         return `<div class="check-row" style="padding:6px 0;"><div><strong style="color:#fbbf24">${k}</strong> · ${m.trend || "-"}</div><div style="color:#94a3b8">RSI ${m.rsi14 ?? "-"} ｜ ATR ${m.atr14 ?? "-"}</div></div>`;
       }).join("");
-      const histHtml = (st.history || []).slice(0, 6).map(h => `<div class="history-item"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong>#${h.meeting_id} · ${h.action} (${h.decision})</strong><span style="color:#94a3b8">${h.time_myt}</span></div><div style="color:#cbd5e1">${(h.why_enter || "").slice(0, 95)}</div></div>`).join("") || `<div style="font-size:12px;color:#94a3b8">暂无历史记录。</div>`;
+      const newsHtml = ((st.news && st.news.headlines) || []).slice(0, 4).map(h => `<div style="font-size:12px;color:#cbd5e1;padding:4px 0;border-bottom:1px dashed rgba(148,163,184,0.12);">• ${h}</div>`).join("") || `<div style="font-size:12px;color:#94a3b8;">暂无最新黄金突发头条。</div>`;
       drawerContent.innerHTML = `
         <img class="chart-preview" id="drawer-chart-img" src="${st.chart_url || "charts/latest.png"}" alt="Latest XAUUSD Chart" onerror="this.style.display='none'" />
         ${tradeHtml}
         <div class="section-box"><div class="section-title">👁 AI 看图观察</div><div class="section-text">${latest.chart_observation || "暂无"}</div></div>
         <div class="section-box"><div class="section-title">💡 决策理由</div><div class="section-text">${latest.why_enter || "暂无"}</div>${latest.invalidation ? `<div style="margin-top:8px;font-size:12px;color:#fca5a5;">❌ 失效条件：${latest.invalidation}</div>` : ""}</div>
         <div class="section-box"><div class="section-title">📈 多周期技术面 · ${(st.confluence && st.confluence.label) || ""}</div>${tfRows}</div>
-        <div class="section-box"><div class="section-title">🕒 最近投研会议记录</div>${histHtml}</div>`;
+        <div class="section-box"><div class="section-title">📰 黄金宏观头条</div>${newsHtml}</div>`;
+
       const img = document.getElementById("drawer-chart-img");
       if (img) img.onclick = () => { document.getElementById("modal-img").src = img.src; document.getElementById("img-modal").classList.add("open"); };
+      const jBtn = document.getElementById("btn-jump-calc");
+      if (jBtn) jBtn.onclick = () => { prefillCalcFromSignal(); openDrawer("calc", null); };
     }
 
     function openDrawer(tab, role) {
       activeTab = tab || "trade";
       drawerFocusRole = role || null;
+      if (activeTab === "calc") prefillCalcFromSignal();
       renderDrawerContent();
       drawer.classList.add("open");
     }
 
-    tabTrade.onclick = () => { activeTab = "trade"; renderDrawerContent(); };
-    tabSec.onclick = () => { activeTab = "sec"; renderDrawerContent(); };
+    function updateHUD(st) {
+      const latest = st.latest || {};
+      const dot = document.getElementById("live-dot");
+      dot.className = "live-dot" + (st.market_open === false ? " closed" : "");
+      const mStatus = st.market_open === false ? "休市复盘模式" : "24h 云端自动值守";
+      document.getElementById("sub-status").textContent = `${mStatus} · 会议 #${latest.meeting_id || 0} · 更新 ${st.last_updated_myt || "-"}`;
+      document.getElementById("hud-price").textContent = st.price ? Number(st.price).toFixed(2) : "--.--";
+
+      const vEl = document.getElementById("hud-verdict");
+      const act = (latest.action || "WAIT").toUpperCase();
+      const dec = (latest.decision || "WATCH").toUpperCase();
+      if (dec === "APPROVED" && act === "BUY") {
+        vEl.className = "verdict-pill pill-buy"; vEl.textContent = "🟢 BUY 做多建议";
+      } else if (dec === "APPROVED" && act === "SELL") {
+        vEl.className = "verdict-pill pill-sell"; vEl.textContent = "🔴 SELL 做空建议";
+      } else if (dec === "VETOED") {
+        vEl.className = "verdict-pill pill-veto"; vEl.textContent = `🟡 ${act} (风控拦截)`;
+      } else {
+        vEl.className = "verdict-pill pill-wait"; vEl.textContent = "⚪ WAIT 静默观望";
+      }
+      refreshTotemTexture(st);
+      refreshTickerBanner(st);
+      updateSessionHUD();
+
+      if (lastKnownMeetingId !== null && latest.meeting_id && latest.meeting_id !== lastKnownMeetingId && dec === "APPROVED") {
+        startConferenceMeeting("🚨 发现高胜率实盘开单机会！团队正在会议室紧急复核给老板汇报");
+      }
+      if (latest.meeting_id) lastKnownMeetingId = latest.meeting_id;
+    }
+
+    async function fetchOfficeState() {
+      try {
+        const res = await fetch("data/office_state.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        officeState = await res.json();
+        updateHUD(officeState);
+        loadWhiteboardChart(officeState.chart_url || "charts/latest.png");
+      } catch (e) {
+        updateHUD(officeState);
+      }
+      runSecurityAudit();
+    }
+
+    // ==================== CONTROLS & INTERACTIONS ====================
+    tabs.trade.onclick = () => { activeTab = "trade"; renderDrawerContent(); };
+    tabs.backtest.onclick = () => { activeTab = "backtest"; renderDrawerContent(); };
+    tabs.calc.onclick = () => { activeTab = "calc"; prefillCalcFromSignal(); renderDrawerContent(); };
+    tabs.sec.onclick = () => { activeTab = "sec"; renderDrawerContent(); };
+
     document.getElementById("btn-open-report").onclick = () => openDrawer("trade", null);
-    document.getElementById("btn-open-soc").onclick = () => { focusCamera("soc"); openDrawer("sec", null); };
+    document.getElementById("hud-ticker-box").onclick = () => openDrawer("trade", null);
+    document.getElementById("btn-open-bt").onclick = () => { focusCamera("backtest"); openDrawer("backtest", null); };
+    document.getElementById("btn-open-calc").onclick = () => openDrawer("calc", null);
     document.getElementById("hud-sec-badge").onclick = () => { focusCamera("soc"); openDrawer("sec", null); };
+    document.getElementById("hud-session-chip").onclick = () => openDrawer("sec", null);
     document.getElementById("btn-close-drawer").onclick = () => drawer.classList.remove("open");
     document.getElementById("img-modal").onclick = () => document.getElementById("img-modal").classList.remove("open");
-    document.getElementById("btn-trigger-meeting").onclick = () => { focusCamera("meeting"); startConferenceMeeting(); };
+    meetBtn.onclick = () => {
+      if (officeMode === "MEETING") endConferenceMeeting();
+      else { focusCamera("meeting"); startConferenceMeeting(); }
+    };
+    document.getElementById("btn-theme").onclick = () => {
+      const order = ["night", "sunset", "day"];
+      applyTheme(order[(order.indexOf(currentThemeKey) + 1) % order.length]);
+    };
     document.querySelectorAll(".dock-btn[data-cam]").forEach(btn => { btn.onclick = () => focusCamera(btn.dataset.cam); });
 
-    // Raycasting
     const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
     let downXY = null;
     renderer.domElement.addEventListener("pointerdown", e => { downXY = { x: e.clientX, y: e.clientY }; });
@@ -1315,17 +1938,19 @@
         const ud = hits[0].object.userData || {};
         if (ud.clickable === "whiteboard") openDrawer("trade", null);
         else if (ud.clickable === "soc") openDrawer("sec", null);
+        else if (ud.clickable === "backtest") openDrawer("backtest", null);
         else if (ud.clickable === "agent") {
           const ag = agents.find(a => a.def.id === ud.agentId);
           if (ag) {
             say(ag, getLiveChatter(ag.def.id), 4.8, ag.def.id === "security" && securityReport.overall !== "OK");
-            openDrawer(ag.def.id === "security" ? "sec" : "trade", ag.def);
+            const tabMap = { security: "sec", quant: "sec", backtest: "backtest", risk: "calc" };
+            openDrawer(tabMap[ag.def.id] || "trade", ag.def);
           }
         }
       }
     });
 
-    // Animation Loop
+    // ==================== ANIMATION LOOP ====================
     const clock = new THREE.Clock(), projVec = new THREE.Vector3();
     function animate() {
       requestAnimationFrame(animate);
@@ -1342,11 +1967,17 @@
       socLight.color.setHex(securityReport.overall === "ERR" ? 0xf87171 : (securityReport.overall === "WARN" ? 0xfbbf24 : 0x22d3ee));
       holoShield.rotation.y += dt * (securityReport.overall === "OK" ? 0.9 : 2.6);
       holoShield.rotation.x = Math.sin(elapsed * 1.3) * 0.25;
-      holoShield.position.y = 1.24 + Math.sin(elapsed * 2.2) * 0.08;
+      holoShield.position.y = 1.35 + Math.sin(elapsed * 2.2) * 0.08;
+
+      btHoloBars.forEach(b => {
+        const s = 0.78 + Math.sin(elapsed * 2.4 + b.userData.phase) * 0.24;
+        b.scale.y = s;
+        b.position.y = 0.45 + (b.userData.baseH * s) / 2;
+      });
 
       steamPuffs.forEach(p => {
         const c = (elapsed * 0.55 + p.userData.phase) % 1;
-        p.position.y = 1.15 + c * 0.6; p.scale.setScalar(0.6 + c * 1.1); p.material.opacity = (1 - c) * 0.34;
+        p.position.y = 1.2 + c * 0.65; p.scale.setScalar(0.6 + c * 1.15); p.material.opacity = (1 - c) * 0.35;
       });
       rackLeds.forEach((l, i) => { l.visible = Math.sin(elapsed * (4 + (i % 5)) + i) > -0.35; });
       updateLiveScreens(dt);
@@ -1358,9 +1989,13 @@
           const wp = a.waypoints[0], dx = wp.x - a.root.position.x, dz = wp.z - a.root.position.z, dist = Math.hypot(dx, dz);
           if (dist < 0.09) {
             a.root.position.x = wp.x; a.root.position.z = wp.z; a.waypoints.shift();
-            if (!a.waypoints.length) { a.state = a.finalState; a.handMug.visible = (a.state === "COFFEE"); }
+            if (!a.waypoints.length) {
+              a.state = a.finalState;
+              a.handMug.visible = (a.state === "COFFEE");
+              if (a.onArrive) { const cb = a.onArrive; a.onArrive = null; cb(); }
+            }
           } else {
-            a.root.position.x += (dx / dist) * 2.45 * dt; a.root.position.z += (dz / dist) * 2.45 * dt;
+            a.root.position.x += (dx / dist) * 2.55 * dt; a.root.position.z += (dz / dist) * 2.55 * dt;
             let diff = Math.atan2(dx, dz) - a.root.rotation.y;
             while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
             a.root.rotation.y += diff * Math.min(1, dt * 10);
@@ -1374,11 +2009,13 @@
           a.root.rotation.y += diff * Math.min(1, dt * 7);
           if (a.state === "SITTING") {
             a.bodyGroup.position.y = -0.26; a.legL.rotation.x = -1.35; a.legR.rotation.x = -1.35;
-            const tp = Math.sin(elapsed * 11 + a.walkPhase) * 0.09;
+            const tp = Math.sin(elapsed * 10 + a.walkPhase) * 0.085;
             a.armL.rotation.x = -1.05 + tp; a.armR.rotation.x = -1.05 - tp; a.head.rotation.y = Math.sin(elapsed * 0.9 + a.walkPhase) * 0.14;
-          } else if (a.state === "PRESENTING") {
+          } else if (a.state === "PRESENTING" || a.state === "TALKING") {
             a.bodyGroup.position.y = 0; a.legL.rotation.x = 0; a.legR.rotation.x = 0;
-            a.armL.rotation.x = -0.2; a.armR.rotation.x = -1.15 + Math.sin(elapsed * 3.5) * 0.25; a.head.rotation.y = Math.sin(elapsed * 1.4) * 0.28;
+            a.armL.rotation.x = -0.25 + Math.sin(elapsed * 2.6 + a.walkPhase) * 0.12;
+            a.armR.rotation.x = -0.95 + Math.sin(elapsed * 3.4) * 0.25;
+            a.head.rotation.y = Math.sin(elapsed * 1.5) * 0.22;
           } else if (a.state === "COFFEE") {
             a.bodyGroup.position.y = 0; a.legL.rotation.x = 0; a.legR.rotation.x = 0;
             a.armL.rotation.x = 0; a.armR.rotation.x = -0.95 + Math.sin(elapsed * 2.2) * 0.18; a.head.rotation.y = Math.sin(elapsed * 0.8) * 0.2;
@@ -1399,12 +2036,15 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    runBacktestSimulation();
+    updateSessionHUD();
     fetchOfficeState();
     setInterval(fetchOfficeState, 60000);
+    setInterval(updateSessionHUD, 30000);
     setTimeout(() => {
-      const noah = agents.find(a => a.def.id === "security");
-      if (noah) say(noah, "老板好！我是网络安全官 Noah，已接入 GitHub Actions 与金价刷新实时巡检 🛡️", 5.8);
-    }, 1400);
+      const liam = agents.find(a => a.def.id === "backtest");
+      if (liam) say(liam, "老板好！我是新加入的量化回测总监 Liam，点我或点「📈 回测数据」随时跑黄金资金曲线！", 6.2);
+    }, 1500);
     animate();
   })();
   </script>
