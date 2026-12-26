@@ -3,6 +3,7 @@
 Runs 24/7 on GitHub Actions via Twelve Data + Gemini Vision.
 - Quiet Mode Telegram: ONLY notifies when Gatekeeper APPROVES a clear BUY or SELL setup.
 - Always updates docs/data/office_state.json & docs/charts/latest.png for the 3D Virtual Office.
+- Runs real historical XAU/USD backtests (Dr. Liam module) on H4/H1 bars.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import logging
 import math
 import os
 import re
+import sys
 import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -24,6 +26,15 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 log = logging.getLogger("cloud_vision")
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+try:
+    from backtest_engine import run_real_gold_backtests
+except Exception as _bt_err:
+    run_real_gold_backtests = None
+    log.warning("未能加载根目录 backtest_engine.py（将跳过实盘回测）：%s", _bt_err)
+
 DOCS_DIR = ROOT / "docs"
 STATE_PATH = DOCS_DIR / "data" / "office_state.json"
 CHART_LATEST_PATH = DOCS_DIR / "charts" / "latest.png"
@@ -789,6 +800,39 @@ def build_fallback_dialogue(parsed: dict, gk: dict, tf_metrics: dict, cal_ctx: d
     ]
 
 
+def run_backtest_safe(bars_h4: list[dict], bars_h1: list[dict], prev_bt: dict | None = None) -> dict | None:
+    """将 Twelve Data 时间戳 K 线转为马来西亚时间并运行 Dr. Liam 真实历史回测（异常安全，绝不中断主流程）。"""
+    if run_real_gold_backtests is None:
+        return prev_bt
+    try:
+        def _fmt_bars(bars: list[dict]) -> list[dict]:
+            return [
+                {
+                    "datetime": fmt_myt(b["time"]),
+                    "open": b["open"],
+                    "high": b["high"],
+                    "low": b["low"],
+                    "close": b["close"],
+                }
+                for b in bars
+            ]
+
+        cap = ACCOUNT_BALANCE if ACCOUNT_BALANCE > 0 else 10000.0
+        risk = RISK_PERCENT if RISK_PERCENT > 0 else 1.0
+        bt = run_real_gold_backtests(
+            h4_bars=_fmt_bars(bars_h4),
+            h1_bars=_fmt_bars(bars_h1),
+            initial_capital=cap,
+            risk_pct=risk,
+            spread_usd=0.35,
+        )
+        log.info("Dr. Liam 真实历史回测完成：默认策略=%s", bt.get("default_strategy"))
+        return bt
+    except Exception as e:
+        log.warning("真实历史回测计算异常（已跳过不影响主流程）：%s", e)
+        return prev_bt
+
+
 def main() -> None:
     now_ts = time.time()
     state = load_existing_state()
@@ -804,13 +848,15 @@ def main() -> None:
     log.info("正在从 Twelve Data 拉取 %s D1 / H4 / H1 K线...", SYMBOL)
     bars_d1 = fetch_td_bars("1day", 220)
     time.sleep(1.5)
-    bars_h4 = fetch_td_bars("4h", 220)
+    bars_h4 = fetch_td_bars("4h", 260)
     time.sleep(1.5)
-    bars_h1 = fetch_td_bars("1h", 250)
+    bars_h1 = fetch_td_bars("1h", 300)
 
     last_h1_ts = int(bars_h1[-1]["time"])
     if (not FORCE_RUN) and state.get("last_bar_ts") == last_h1_ts:
         log.info("最新 H1 K 线（%s）已经分析过，跳过重复调用 Gemini", fmt_myt(last_h1_ts))
+        if not state.get("backtest"):
+            state["backtest"] = run_backtest_safe(bars_h4, bars_h1, state.get("backtest"))
         state["market_open"] = market_open
         state["last_heartbeat_myt"] = fmt_myt(now_ts)
         save_state(state)
@@ -824,6 +870,7 @@ def main() -> None:
     }
     confluence = compute_confluence(tf_metrics)
     news_ctx, cal_ctx = fetch_macro_context(now_ts)
+    backtest_report = run_backtest_safe(bars_h4, bars_h1, state.get("backtest"))
 
     render_chart(bars_h4, bars_h1, tf_metrics["H4"], tf_metrics["H1"], price, now_ts, CHART_LATEST_PATH)
     prompt = build_prompt(price, tf_metrics, confluence, news_ctx, cal_ctx)
@@ -887,6 +934,7 @@ def main() -> None:
         "timeframes": tf_metrics,
         "news": news_ctx,
         "calendar": cal_ctx,
+        "backtest": backtest_report,
         "latest": latest_record,
         "cooldowns": cooldowns,
         "history": history,
