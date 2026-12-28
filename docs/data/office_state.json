@@ -1,39 +1,39 @@
 {
   "symbol": "XAU/USD",
-  "market_open": false,
-  "last_bar_ts": 1798279200,
-  "last_updated_myt": "2026-12-26 18:43",
-  "last_heartbeat_myt": "2026-12-26 18:43",
-  "meeting_count": 4,
-  "price": 3639.71,
+  "market_open": true,
+  "last_bar_ts": 1798416000,
+  "last_updated_myt": "2026-12-28 08:32",
+  "last_heartbeat_myt": "2026-12-28 08:32",
+  "meeting_count": 5,
+  "price": 3621.45,
   "confluence": {
-    "score": -11,
+    "score": -12,
     "max_score": 12,
     "label": "多周期强共振看空"
   },
   "timeframes": {
     "D1": {
       "tf": "D1",
-      "last_bar_myt": "2026-12-26 08:00",
-      "close": 3639.71,
-      "ema50": 3789.01,
-      "ema200": 4227.75,
+      "last_bar_myt": "2026-12-28 08:00",
+      "close": 3621.54,
+      "ema50": 3776.54,
+      "ema200": 4213.32,
       "trend": "强空头",
       "bias_score": -2,
-      "rsi14": 44.34,
+      "rsi14": 42.7,
       "macd": {
-        "macd": -43.284,
-        "signal": -48.211,
-        "hist": 4.927,
+        "macd": -40.274,
+        "signal": -45.525,
+        "hist": 5.251,
         "state": "金叉/多头"
       },
       "bb": {
-        "upper": 3815.18,
-        "mid": 3687.13,
-        "lower": 3559.08,
-        "pos_pct": 31.5
+        "upper": 3794.44,
+        "mid": 3673.71,
+        "lower": 3552.98,
+        "pos_pct": 28.4
       },
-      "atr14": 72.0,
+      "atr14": 64.49,
       "sr": {
         "supports": [
           3613.89,
@@ -46,173 +46,237 @@
           3995.78
         ]
       },
-      "patterns": [
-        "十字星 Doji"
-      ]
+      "patterns": []
     },
     "H4": {
       "tf": "H4",
-      "last_bar_myt": "2026-12-26 16:00",
-      "close": 3639.71,
-      "ema50": 3641.9,
-      "ema200": 3659.86,
+      "last_bar_myt": "2026-12-28 08:00",
+      "close": 3621.45,
+      "ema50": 3639.49,
+      "ema200": 3663.83,
       "trend": "强空头",
       "bias_score": -2,
-      "rsi14": 53.43,
+      "rsi14": 37.59,
       "macd": {
-        "macd": 2.712,
-        "signal": 1.02,
-        "hist": 1.692,
-        "state": "金叉/多头"
+        "macd": -0.902,
+        "signal": 1.1,
+        "hist": -2.002,
+        "state": "死叉/空头"
       },
       "bb": {
-        "upper": 3665.92,
-        "mid": 3631.02,
-        "lower": 3596.13,
-        "pos_pct": 62.5
+        "upper": 3647.54,
+        "mid": 3637.32,
+        "lower": 3627.09,
+        "pos_pct": -27.6
       },
-      "atr14": 13.42,
+      "atr14": 8.98,
       "sr": {
         "supports": [
-          3628.16,
           3613.89,
           3568.18
         ],
         "resistances": [
-          3642.59,
-          3654.13,
-          3663.22
+          3628.16,
+          3633.84,
+          3642.36
         ]
       },
-      "patterns": [
-        "看跌吞没",
-        "内包孕线蓄势"
-      ]
+      "patterns": []
     },
     "H1": {
       "tf": "H1",
-      "last_bar_myt": "2026-12-26 18:00",
-      "close": 3639.71,
-      "ema50": 3636.7,
-      "ema200": 3642.3,
-      "trend": "偏空震荡/反弹",
-      "bias_score": -1,
-      "rsi14": 54.82,
+      "last_bar_myt": "2026-12-28 08:00",
+      "close": 3621.45,
+      "ema50": 3636.44,
+      "ema200": 3638.58,
+      "trend": "强空头",
+      "bias_score": -2,
+      "rsi14": 21.42,
       "macd": {
-        "macd": 0.405,
-        "signal": 0.586,
-        "hist": -0.182,
+        "macd": -2.843,
+        "signal": -1.58,
+        "hist": -1.263,
         "state": "死叉/空头"
       },
       "bb": {
-        "upper": 3639.87,
-        "mid": 3639.74,
-        "lower": 3639.6,
-        "pos_pct": 40.9
+        "upper": 3645.92,
+        "mid": 3635.85,
+        "lower": 3625.78,
+        "pos_pct": -21.5
       },
-      "atr14": 2.72,
+      "atr14": 3.54,
       "sr": {
         "supports": [
-          3628.91,
-          3620.7,
-          3613.03
+          3612.59,
+          3605.07,
+          3583.2
         ],
         "resistances": [
-          3648.15,
-          3663.22
+          3627.79,
+          3640.52,
+          3648.15
         ]
       },
-      "patterns": [
-        "十字星 Doji",
-        "长上影看跌针形K",
-        "内包孕线蓄势"
-      ]
+      "patterns": []
     }
   },
   "news": {
     "available": true,
     "headlines": [
+      "Gold heads for third straight weekly loss on Fed rate hike concerns - CNBC",
       "Gold near one-month low as US rate-hike bets persist despite soft inflation data - CNBC",
       "Gold Price Forecast 2027: More Downside Risk Before the Next Rally - FXEmpire",
-      "Gold near one-month low as US rate-hike bets persist despite soft inflation data - Reuters",
-      "Gold heads for third straight weekly loss on Fed rate hike concerns - CNBC",
-      "Gold Price Forecast: XAU/USD looks vulnerable to further fall below $3,600 - FXStreet",
-      "Will Gold Prices Rise After the Fed's Expected December Rate Hike? - BeInCrypto"
+      "Gold price prediction: Bullion experts project rates for New Year, 2027 - The Economic Times",
+      "Gold set for second weekly fall as hawkish Fed keeps investors wary - Reuters",
+      "Gold weakens as US inflation keeps rate hikes in play - Bangkok Post"
     ]
   },
   "calendar": {
-    "available": false,
-    "upcoming_high_usd": []
+    "available": true,
+    "upcoming_high_usd": [
+      {
+        "title": "FOMC Meeting Minutes",
+        "ts": 1798657200.0,
+        "myt": "2026-12-31 03:00",
+        "forecast": "",
+        "previous": ""
+      }
+    ]
   },
   "latest": {
-    "meeting_id": 4,
-    "time_myt": "2026-12-26 18:43",
-    "ts": 1798281792.5441136,
+    "meeting_id": 5,
+    "time_myt": "2026-12-28 08:32",
+    "ts": 1798417938.976105,
     "symbol": "XAU/USD",
-    "price": 3639.71,
+    "price": 3621.45,
     "action": "SELL",
     "decision": "VETOED",
     "confidence": 8,
     "confluence": {
-      "score": -11,
+      "score": -12,
       "max_score": 12,
       "label": "多周期强共振看空"
     },
     "setup": {
       "direction": "SELL",
-      "order_type": "MARKET_ZONE",
-      "entry_low": 3639.71,
-      "entry_high": 3645.0,
-      "chase_price": 3635.0,
-      "sl": 3658.5,
+      "order_type": "LIMIT",
+      "entry_low": 3628.0,
+      "entry_high": 3633.0,
+      "chase_price": 3628.0,
+      "sl": 3643.5,
       "tp1": 3613.5,
-      "tp2": 3568.0,
-      "rr1": 1.39,
-      "rr2": 3.82,
+      "tp2": 3605.0,
+      "rr1": 0.94,
+      "rr2": 1.48,
       "confidence": 8,
       "lot_suggestion": null
     },
-    "chart_observation": "H4 价格受阻于 EMA50 压制，H1 结构在 3642 附近形成明显的长上影线针形 K 线（Pin Bar）并伴随内包孕线。价格处于 H1 均线夹层，上方 EMA200 形成强阻力，反弹动能枯竭。",
-    "why_enter": "大周期 D1/H4 处于绝对空头趋势，当前 H1 反弹至关键阻力区间并出现看跌反转信号。MACD H1 已死叉，且基本面加息预期持续利空，顺势做空胜率较高。",
-    "tech_summary": "多周期强共振看空，H4 均线压制配合 H1 顶部反转形态，RSI 处于中轴上方回落阶段。",
-    "invalidation": "若价格放量突破 3663 阻力位并站稳 H4 EMA200 上方，则空头结构失效。",
+    "chart_observation": "H4 周期价格跌破前期震荡平台，均线系统（EMA50/200）呈标准空头发散；H1 出现放量下破，虽 RSI 触及 21 进入超卖区，但整体高低点持续下移。",
+    "why_enter": "多周期共振看空且宏观面极度承压，虽短期超卖但不宜博反弹，应等待价格回测 H1 阻力位 3628-3633 区域确认受阻后顺势放空。",
+    "tech_summary": "D1/H4/H1 全周期强空头趋势，共振评分 -12 达极值，上方 3636-3640 存在密集均线与结构阻力。",
+    "invalidation": "价格强力回升并站稳 H1 均线 3640 上方，或 RSI 出现明显的底背离信号。",
     "veto_reasons": [
-      "最差盈亏比 1.39R 低于门槛 1.5R",
-      "SELL 方向仍在 4.0 小时冷却期内"
+      "最差盈亏比 0.94R 低于门槛 1.5R"
     ],
     "warnings": [
-      "美联储官员意外释放鸽派言论导致美元急跌",
-      "低流动性时段可能出现的异常扫损波动"
+      "H1 严重超卖可能引发剧烈空头回补",
+      "临近元旦假期市场流动性枯竭导致异常波动"
     ],
     "dialogue": [
       {
         "role": "chartist",
-        "text": "Alex：H4 均线压得死死的，H1 刚出的长上影线就是空头回归的信号，反弹结束了。"
+        "text": "Alex：H4 平台已经彻底破位，虽然 H1 跌得有点急触发了超卖，但空头趋势非常稳固，没看到任何止跌迹象。"
       },
       {
         "role": "macro",
-        "text": "Maya：加息预期这把火还在烧，金价反弹缺乏基本面支撑，3600 关口大概率守不住。"
+        "text": "Maya：美联储的鹰派基调是死穴，市场现在都在赌加息预期，美元走强让黄金根本没有喘息的机会。"
       },
       {
         "role": "strategist",
-        "text": "Victor：顺着 D1 的大势在 H1 阻力位切入，3642 附近是理想的空头阵地，目标直指前低。"
+        "text": "Victor：不要在超卖位硬追，等它反抽 3630 附近阻力位再进场，我们要的是高盈亏比的顺势单。"
       },
       {
         "role": "risk",
-        "text": "Chloe：止损放在 H4 阻力位上方，盈亏比 1.5 刚好达标，注意控制仓位防止假突破。"
+        "text": "Chloe：止损必须放在 3643.5 阻力位上方，目前 R:R 超过 2.0，符合风控纪律，注意 FOMC 会议纪要前的仓位管理。"
       }
     ],
     "model_used": "gemini-3-flash-preview",
-    "latency_ms": 8782,
+    "latency_ms": 9134,
     "telegram": {
-      "photo_ok": true,
-      "text_ok": true
+      "photo_ok": false,
+      "text_ok": false,
+      "skipped_quiet_mode": true
     }
   },
   "cooldowns": {
     "SELL": 1798272524.5608344
   },
   "history": [
+    {
+      "meeting_id": 5,
+      "time_myt": "2026-12-28 08:32",
+      "ts": 1798417938.976105,
+      "symbol": "XAU/USD",
+      "price": 3621.45,
+      "action": "SELL",
+      "decision": "VETOED",
+      "confidence": 8,
+      "confluence": {
+        "score": -12,
+        "max_score": 12,
+        "label": "多周期强共振看空"
+      },
+      "setup": {
+        "direction": "SELL",
+        "order_type": "LIMIT",
+        "entry_low": 3628.0,
+        "entry_high": 3633.0,
+        "chase_price": 3628.0,
+        "sl": 3643.5,
+        "tp1": 3613.5,
+        "tp2": 3605.0,
+        "rr1": 0.94,
+        "rr2": 1.48,
+        "confidence": 8,
+        "lot_suggestion": null
+      },
+      "chart_observation": "H4 周期价格跌破前期震荡平台，均线系统（EMA50/200）呈标准空头发散；H1 出现放量下破，虽 RSI 触及 21 进入超卖区，但整体高低点持续下移。",
+      "why_enter": "多周期共振看空且宏观面极度承压，虽短期超卖但不宜博反弹，应等待价格回测 H1 阻力位 3628-3633 区域确认受阻后顺势放空。",
+      "tech_summary": "D1/H4/H1 全周期强空头趋势，共振评分 -12 达极值，上方 3636-3640 存在密集均线与结构阻力。",
+      "invalidation": "价格强力回升并站稳 H1 均线 3640 上方，或 RSI 出现明显的底背离信号。",
+      "veto_reasons": [
+        "最差盈亏比 0.94R 低于门槛 1.5R"
+      ],
+      "warnings": [
+        "H1 严重超卖可能引发剧烈空头回补",
+        "临近元旦假期市场流动性枯竭导致异常波动"
+      ],
+      "dialogue": [
+        {
+          "role": "chartist",
+          "text": "Alex：H4 平台已经彻底破位，虽然 H1 跌得有点急触发了超卖，但空头趋势非常稳固，没看到任何止跌迹象。"
+        },
+        {
+          "role": "macro",
+          "text": "Maya：美联储的鹰派基调是死穴，市场现在都在赌加息预期，美元走强让黄金根本没有喘息的机会。"
+        },
+        {
+          "role": "strategist",
+          "text": "Victor：不要在超卖位硬追，等它反抽 3630 附近阻力位再进场，我们要的是高盈亏比的顺势单。"
+        },
+        {
+          "role": "risk",
+          "text": "Chloe：止损必须放在 3643.5 阻力位上方，目前 R:R 超过 2.0，符合风控纪律，注意 FOMC 会议纪要前的仓位管理。"
+        }
+      ],
+      "model_used": "gemini-3-flash-preview",
+      "latency_ms": 9134,
+      "telegram": {
+        "photo_ok": false,
+        "text_ok": false,
+        "skipped_quiet_mode": true
+      }
+    },
     {
       "meeting_id": 4,
       "time_myt": "2026-12-26 18:43",
@@ -472,5 +536,5 @@
       }
     }
   ],
-  "chart_url": "charts/latest.png?v=1798281792"
+  "chart_url": "charts/latest.png?v=1798417938"
 }
