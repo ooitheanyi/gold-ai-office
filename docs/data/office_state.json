@@ -1,11 +1,11 @@
 {
   "symbol": "XAU/USD",
   "market_open": true,
-  "last_bar_ts": 1798437600,
-  "last_updated_myt": "2026-12-28 14:56",
-  "last_heartbeat_myt": "2026-12-28 14:56",
-  "meeting_count": 11,
-  "price": 3606.21,
+  "last_bar_ts": 1798444800,
+  "last_updated_myt": "2026-12-28 16:21",
+  "last_heartbeat_myt": "2026-12-28 16:21",
+  "meeting_count": 12,
+  "price": 3601.91,
   "confluence": {
     "score": -12,
     "max_score": 12,
@@ -15,23 +15,23 @@
     "D1": {
       "tf": "D1",
       "last_bar_myt": "2026-12-28 08:00",
-      "close": 3606.21,
-      "ema50": 3775.94,
-      "ema200": 4213.17,
+      "close": 3601.91,
+      "ema50": 3775.77,
+      "ema200": 4213.13,
       "trend": "强空头",
       "bias_score": -2,
-      "rsi14": 41.37,
+      "rsi14": 41.02,
       "macd": {
-        "macd": -41.497,
-        "signal": -45.769,
-        "hist": 4.273,
+        "macd": -41.84,
+        "signal": -45.838,
+        "hist": 3.998,
         "state": "金叉/多头"
       },
       "bb": {
-        "upper": 3795.17,
-        "mid": 3672.94,
-        "lower": 3550.71,
-        "pos_pct": 22.7
+        "upper": 3795.44,
+        "mid": 3672.72,
+        "lower": 3550.01,
+        "pos_pct": 21.1
       },
       "atr14": 66.81,
       "sr": {
@@ -49,26 +49,26 @@
     },
     "H4": {
       "tf": "H4",
-      "last_bar_myt": "2026-12-28 12:00",
-      "close": 3606.21,
-      "ema50": 3636.91,
-      "ema200": 3663.61,
+      "last_bar_myt": "2026-12-28 16:00",
+      "close": 3601.91,
+      "ema50": 3635.19,
+      "ema200": 3663.58,
       "trend": "强空头",
       "bias_score": -2,
-      "rsi14": 37.31,
+      "rsi14": 34.79,
       "macd": {
-        "macd": -5.063,
-        "signal": -0.561,
-        "hist": -4.502,
+        "macd": -7.083,
+        "signal": -1.985,
+        "hist": -5.098,
         "state": "死叉/空头"
       },
       "bb": {
-        "upper": 3660.48,
-        "mid": 3634.11,
-        "lower": 3607.74,
-        "pos_pct": -2.9
+        "upper": 3663.32,
+        "mid": 3631.75,
+        "lower": 3600.19,
+        "pos_pct": 2.7
       },
-      "atr14": 13.92,
+      "atr14": 13.38,
       "sr": {
         "supports": [
           3568.18
@@ -79,58 +79,51 @@
           3633.84
         ]
       },
-      "patterns": []
+      "patterns": [
+        "内包孕线蓄势"
+      ]
     },
     "H1": {
       "tf": "H1",
-      "last_bar_myt": "2026-12-28 14:00",
-      "close": 3606.21,
-      "ema50": 3630.1,
-      "ema200": 3635.65,
+      "last_bar_myt": "2026-12-28 16:00",
+      "close": 3601.91,
+      "ema50": 3627.68,
+      "ema200": 3634.55,
       "trend": "强空头",
       "bias_score": -2,
-      "rsi14": 38.72,
+      "rsi14": 38.41,
       "macd": {
-        "macd": -8.831,
-        "signal": -6.051,
-        "hist": -2.78,
+        "macd": -9.923,
+        "signal": -7.44,
+        "hist": -2.483,
         "state": "死叉/空头"
       },
       "bb": {
-        "upper": 3656.85,
-        "mid": 3626.03,
-        "lower": 3595.21,
-        "pos_pct": 17.8
+        "upper": 3655.16,
+        "mid": 3621.91,
+        "lower": 3588.65,
+        "pos_pct": 19.9
       },
-      "atr14": 10.32,
+      "atr14": 10.58,
       "sr": {
         "supports": [
-          3605.07,
+          3585.39,
           3568.75
         ],
         "resistances": [
-          3627.79,
-          3639.66,
-          3647.61
+          3605.07,
+          3620.78,
+          3627.79
         ]
       },
       "patterns": [
-        "十字星 Doji",
-        "长上影看跌针形K",
         "内包孕线蓄势"
       ]
     }
   },
   "news": {
-    "available": true,
-    "headlines": [
-      "Gold drops 1% as Fed rate-hike bets, firm dollar weigh - Reuters",
-      "Gold slips as firm dollar, Fed rate-hike bets weigh - CNBC",
-      "Gold Price Forecast: XAU/USD begins year-end trading on a bearish note - FXStreet",
-      "Gold (XAUUSD) & Silver Price Forecast: Fed Minutes Loom, Can Gold Hold $3,595? - FXEmpire",
-      "Gold Price Forecast: XAU/USD Two-Week Selloff Puts Recovery at Risk - www.stonex.com",
-      "Gold drops 1% as Fed rate-hike bets, firm dollar weigh - Crypto Briefing"
-    ]
+    "available": false,
+    "headlines": []
   },
   "calendar": {
     "available": true,
@@ -145,11 +138,11 @@
     ]
   },
   "latest": {
-    "meeting_id": 11,
-    "time_myt": "2026-12-28 14:56",
-    "ts": 1798441003.440108,
+    "meeting_id": 12,
+    "time_myt": "2026-12-28 16:21",
+    "ts": 1798446069.5773342,
     "symbol": "XAU/USD",
-    "price": 3606.21,
+    "price": 3601.91,
     "action": "SELL",
     "decision": "VETOED",
     "confidence": 8,
@@ -161,48 +154,48 @@
     "setup": {
       "direction": "SELL",
       "order_type": "LIMIT",
-      "entry_low": 3613.0,
-      "entry_high": 3620.0,
-      "chase_price": 3606.2,
-      "sl": 3635.5,
+      "entry_low": 3608.0,
+      "entry_high": 3613.0,
+      "chase_price": 3602.0,
+      "sl": 3628.5,
       "tp1": 3585.0,
       "tp2": 3568.0,
-      "rr1": 1.24,
-      "rr2": 2.0,
+      "rr1": 1.12,
+      "rr2": 1.95,
       "confidence": 8,
       "lot_suggestion": null
     },
-    "chart_observation": "H4 价格放量跌破前期震荡箱体底沿，H1 均线系统呈完美空头排列，且在 3627 阻力位下方出现长上影看跌针形线。目前价格在 3606 附近低位横盘，反弹力度极弱，显示空头完全主导市场。",
-    "why_enter": "三周期强共振看空，价格处于下降通道且远离上方均线压制。结合美联储加息预期升温，顺势博取价格回测 D1 级别关键支撑位 3568 的空间。",
-    "tech_summary": "D1/H4/H1 全线运行于 EMA50 下方，MACD 死叉放量，RSI 虽接近超卖但尚未见底背离，空头动能充沛。",
-    "invalidation": "价格强力突破并收盘于 H1 均线组 3635 上方，或出现大阳线吞没前期跌幅。",
+    "chart_observation": "H4 级别大阴线放量跌破 3630 关键位，目前在 3600 关口上方呈内包孕线（Inside Bar）弱势横盘。H1 均线空头排列，价格受制于下行的 EMA50，反弹力度极弱。",
+    "why_enter": "多周期共振强空头，价格处于破位后的回抽确认阶段，3613 附近存在明显的阻力转换。顺势交易胜率高，且距离下方 3568 支撑位仍有盈利空间。",
+    "tech_summary": "D1/H4/H1 全线看空，MACD 死叉放量，RSI 尚未进入超卖区，暗示下跌动能未竭。",
+    "invalidation": "价格强力收复 3628 并站稳 H1 均线组上方，则空头结构暂时破坏。",
     "veto_reasons": [
-      "最差盈亏比 1.24R 低于门槛 1.5R"
+      "最差盈亏比 1.12R 低于门槛 1.5R"
     ],
     "warnings": [
-      "FOMC 会议纪要前的市场情绪剧烈波动",
-      "RSI 低位可能引发的技术性超卖抽吸反弹"
+      "3600 整数关口可能引发短线反弹抽风",
+      "FOMC 会议纪要前的市场情绪波动"
     ],
     "dialogue": [
       {
         "role": "chartist",
-        "text": "Alex：H4 大阴线直接砸穿了支撑，H1 现在的反弹连 EMA50 都摸不到，典型的弱势修正，空头还没走完。"
+        "text": "Alex：H4 刚砸出一根大阴线，现在 3600 附近缩量横盘，这是典型的跌势中继，反弹就是给上车机会。"
       },
       {
         "role": "macro",
-        "text": "Maya：市场都在赌美联储继续放鹰，美元指数走强让黄金喘不过气，月底的会议纪要前空头情绪很难反转。"
+        "text": "Maya：美元指数维持强势，周四凌晨的 FOMC 纪要前市场情绪谨慎，黄金作为无息资产目前承压明显。"
       },
       {
         "role": "strategist",
-        "text": "Victor：既然大趋势和微观结构都指向下方，我们在 3613 阻力位附近挂空单，目标直指 3568 关键支撑。"
+        "text": "Victor：我们采取高空策略，在 3608-3613 区间布空，止损放在前高阻力位上方，目标直指 3568。"
       },
       {
         "role": "risk",
-        "text": "Chloe：止损设在 3635 结构失效位上方，盈亏比超过 2.0，符合风控纪律，建议在 TP1 减仓锁利。"
+        "text": "Chloe：盈亏比超过 1.8，符合风控要求。注意 3585 支撑位的反应，若跌破可下移止损保护利润。"
       }
     ],
     "model_used": "gemini-3-flash-preview",
-    "latency_ms": 10202,
+    "latency_ms": 11960,
     "telegram": {
       "photo_ok": false,
       "text_ok": false,
@@ -213,6 +206,71 @@
     "SELL": 1798422971.1477191
   },
   "history": [
+    {
+      "meeting_id": 12,
+      "time_myt": "2026-12-28 16:21",
+      "ts": 1798446069.5773342,
+      "symbol": "XAU/USD",
+      "price": 3601.91,
+      "action": "SELL",
+      "decision": "VETOED",
+      "confidence": 8,
+      "confluence": {
+        "score": -12,
+        "max_score": 12,
+        "label": "多周期强共振看空"
+      },
+      "setup": {
+        "direction": "SELL",
+        "order_type": "LIMIT",
+        "entry_low": 3608.0,
+        "entry_high": 3613.0,
+        "chase_price": 3602.0,
+        "sl": 3628.5,
+        "tp1": 3585.0,
+        "tp2": 3568.0,
+        "rr1": 1.12,
+        "rr2": 1.95,
+        "confidence": 8,
+        "lot_suggestion": null
+      },
+      "chart_observation": "H4 级别大阴线放量跌破 3630 关键位，目前在 3600 关口上方呈内包孕线（Inside Bar）弱势横盘。H1 均线空头排列，价格受制于下行的 EMA50，反弹力度极弱。",
+      "why_enter": "多周期共振强空头，价格处于破位后的回抽确认阶段，3613 附近存在明显的阻力转换。顺势交易胜率高，且距离下方 3568 支撑位仍有盈利空间。",
+      "tech_summary": "D1/H4/H1 全线看空，MACD 死叉放量，RSI 尚未进入超卖区，暗示下跌动能未竭。",
+      "invalidation": "价格强力收复 3628 并站稳 H1 均线组上方，则空头结构暂时破坏。",
+      "veto_reasons": [
+        "最差盈亏比 1.12R 低于门槛 1.5R"
+      ],
+      "warnings": [
+        "3600 整数关口可能引发短线反弹抽风",
+        "FOMC 会议纪要前的市场情绪波动"
+      ],
+      "dialogue": [
+        {
+          "role": "chartist",
+          "text": "Alex：H4 刚砸出一根大阴线，现在 3600 附近缩量横盘，这是典型的跌势中继，反弹就是给上车机会。"
+        },
+        {
+          "role": "macro",
+          "text": "Maya：美元指数维持强势，周四凌晨的 FOMC 纪要前市场情绪谨慎，黄金作为无息资产目前承压明显。"
+        },
+        {
+          "role": "strategist",
+          "text": "Victor：我们采取高空策略，在 3608-3613 区间布空，止损放在前高阻力位上方，目标直指 3568。"
+        },
+        {
+          "role": "risk",
+          "text": "Chloe：盈亏比超过 1.8，符合风控要求。注意 3585 支撑位的反应，若跌破可下移止损保护利润。"
+        }
+      ],
+      "model_used": "gemini-3-flash-preview",
+      "latency_ms": 11960,
+      "telegram": {
+        "photo_ok": false,
+        "text_ok": false,
+        "skipped_quiet_mode": true
+      }
+    },
     {
       "meeting_id": 11,
       "time_myt": "2026-12-28 14:56",
@@ -907,5 +965,5 @@
       }
     }
   ],
-  "chart_url": "charts/latest.png?v=1798441003"
+  "chart_url": "charts/latest.png?v=1798446069"
 }
