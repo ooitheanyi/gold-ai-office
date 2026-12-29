@@ -1,13 +1,13 @@
 {
   "symbol": "XAU/USD",
   "market_open": true,
-  "last_bar_ts": 1798531200,
-  "last_updated_myt": "2026-12-29 16:05",
-  "last_heartbeat_myt": "2026-12-29 16:05",
-  "meeting_count": 32,
-  "price": 3613.63,
+  "last_bar_ts": 1798534800,
+  "last_updated_myt": "2026-12-29 17:42",
+  "last_heartbeat_myt": "2026-12-29 17:42",
+  "meeting_count": 33,
+  "price": 3610.04,
   "confluence": {
-    "score": -11,
+    "score": -12,
     "max_score": 12,
     "label": "多周期强共振看空"
   },
@@ -15,34 +15,34 @@
     "D1": {
       "tf": "D1",
       "last_bar_myt": "2026-12-29 08:00",
-      "close": 3613.63,
-      "ema50": 3768.99,
-      "ema200": 4205.24,
+      "close": 3610.04,
+      "ema50": 3768.85,
+      "ema200": 4205.2,
       "trend": "强空头",
       "bias_score": -2,
-      "rsi14": 42.88,
+      "rsi14": 42.46,
       "macd": {
-        "macd": -41.491,
-        "signal": -45.109,
-        "hist": 3.619,
+        "macd": -41.777,
+        "signal": -45.167,
+        "hist": 3.389,
         "state": "金叉/多头"
       },
       "bb": {
-        "upper": 3780.58,
-        "mid": 3663.98,
-        "lower": 3547.38,
-        "pos_pct": 28.4
+        "upper": 3780.72,
+        "mid": 3663.8,
+        "lower": 3546.89,
+        "pos_pct": 27.0
       },
-      "atr14": 64.53,
+      "atr14": 64.69,
       "sr": {
         "supports": [
           3567.61,
           3426.73
         ],
         "resistances": [
+          3613.89,
           3862.4,
-          3975.64,
-          3995.78
+          3975.64
         ]
       },
       "patterns": [
@@ -52,62 +52,63 @@
     "H4": {
       "tf": "H4",
       "last_bar_myt": "2026-12-29 16:00",
-      "close": 3613.63,
-      "ema50": 3628.57,
-      "ema200": 3664.1,
+      "close": 3610.04,
+      "ema50": 3628.43,
+      "ema200": 3664.07,
       "trend": "强空头",
       "bias_score": -2,
-      "rsi14": 46.15,
+      "rsi14": 43.84,
       "macd": {
-        "macd": -7.646,
-        "signal": -7.059,
-        "hist": -0.586,
+        "macd": -7.932,
+        "signal": -7.117,
+        "hist": -0.815,
         "state": "死叉/空头"
       },
       "bb": {
-        "upper": 3659.71,
-        "mid": 3620.9,
-        "lower": 3582.09,
-        "pos_pct": 40.6
+        "upper": 3659.7,
+        "mid": 3620.72,
+        "lower": 3581.74,
+        "pos_pct": 36.3
       },
-      "atr14": 14.38,
+      "atr14": 15.16,
       "sr": {
         "supports": [
           3582.43,
           3568.18
         ],
         "resistances": [
+          3613.89,
           3628.16,
-          3633.84,
-          3642.75
+          3633.84
         ]
       },
       "patterns": [
-        "内包孕线蓄势"
+        "长上影看跌针形K",
+        "看跌吞没"
       ]
     },
     "H1": {
       "tf": "H1",
-      "last_bar_myt": "2026-12-29 16:00",
-      "close": 3613.63,
-      "ema50": 3611.98,
-      "ema200": 3625.29,
-      "trend": "偏空震荡/反弹",
-      "bias_score": -1,
-      "rsi14": 56.47,
+      "last_bar_myt": "2026-12-29 17:00",
+      "close": 3610.04,
+      "ema50": 3611.91,
+      "ema200": 3625.06,
+      "trend": "强空头",
+      "bias_score": -2,
+      "rsi14": 52.78,
       "macd": {
-        "macd": 1.358,
-        "signal": -1.553,
-        "hist": 2.912,
+        "macd": 1.417,
+        "signal": -0.958,
+        "hist": 2.374,
         "state": "金叉/多头"
       },
       "bb": {
-        "upper": 3620.81,
-        "mid": 3600.41,
-        "lower": 3580.0,
-        "pos_pct": 82.4
+        "upper": 3621.75,
+        "mid": 3601.34,
+        "lower": 3580.94,
+        "pos_pct": 71.3
       },
-      "atr14": 10.16,
+      "atr14": 10.69,
       "sr": {
         "supports": [
           3584.1
@@ -118,7 +119,9 @@
           3639.66
         ]
       },
-      "patterns": []
+      "patterns": [
+        "看跌吞没"
+      ]
     }
   },
   "news": {
@@ -145,64 +148,64 @@
     ]
   },
   "latest": {
-    "meeting_id": 32,
-    "time_myt": "2026-12-29 16:05",
-    "ts": 1798531548.2936225,
+    "meeting_id": 33,
+    "time_myt": "2026-12-29 17:42",
+    "ts": 1798537331.4002147,
     "symbol": "XAU/USD",
-    "price": 3613.63,
+    "price": 3610.04,
     "action": "SELL",
     "decision": "VETOED",
     "confidence": 8,
     "confluence": {
-      "score": -11,
+      "score": -12,
       "max_score": 12,
       "label": "多周期强共振看空"
     },
     "setup": {
       "direction": "SELL",
       "order_type": "LIMIT",
-      "entry_low": 3620.0,
-      "entry_high": 3628.0,
-      "chase_price": 3620.0,
-      "sl": 3645.0,
-      "tp1": 3585.0,
-      "tp2": 3568.0,
-      "rr1": 1.4,
-      "rr2": 2.08,
+      "entry_low": 3610.04,
+      "entry_high": 3613.89,
+      "chase_price": 3608.5,
+      "sl": 3631.5,
+      "tp1": 3584.1,
+      "tp2": 3568.2,
+      "rr1": 1.21,
+      "rr2": 1.95,
       "confidence": 8,
       "lot_suggestion": null
     },
-    "chart_observation": "H4 级别呈现清晰的阶梯式下跌，价格受阻于 EMA50（3628）下方；H1 虽有反弹但受限于 3620 阻力位，且 RSI 在 60 附近显现疲态。",
-    "why_enter": "大周期空头趋势极强，当前 H1 反弹属于对前期跌幅的技术性修正，在 H4 均线阻力区布空具备极高盈亏比。",
-    "tech_summary": "D1/H4 强空头共振，价格运行于所有均线下方；H1 虽有金叉但处于零轴下方，反弹动能正在衰减。",
-    "invalidation": "价格放量突破 3645 阻力位并站稳，意味着 H4 级别下跌结构被破坏。",
+    "chart_observation": "H4级别价格在EMA50受阻并留下长上影线，H1级别在3613阻力位附近形成看跌吞没形态，整体处于下降通道的低位盘整。价格多次尝试突破3615未果，显示上方抛压沉重且均线系统呈空头排列。",
+    "why_enter": "多周期共振分数为-12极度看空，价格反弹至H4/H1阻力区且出现明确拒绝信号。当前RSI处于中性偏弱区间，MACD死叉动能增强，顺势做空胜率较高。盈亏比超过1.5，符合交易纪律。",
+    "tech_summary": "D1/H4/H1全周期强空头趋势，H4长上影针形线配合H1看跌吞没，确认3613-3620为强阻力带。",
+    "invalidation": "若价格放量突破3631并站稳H4 EMA50上方，则看跌逻辑失效。",
     "veto_reasons": [
-      "最差盈亏比 1.4R 低于门槛 1.5R"
+      "最差盈亏比 1.21R 低于门槛 1.5R"
     ],
     "warnings": [
-      "FOMC 会议纪要可能释放意外鸽派信号",
-      "3600 整数关口存在较强心理支撑引发二次反弹"
+      "FOMC会议纪要前的市场剧烈波动",
+      "3600整数关口的买盘支撑引发强力反弹"
     ],
     "dialogue": [
       {
         "role": "chartist",
-        "text": "Alex：H4 均线压制非常死，H1 这波反弹刚好摸到阻力区，是教科书般的逢高做空位置。"
+        "text": "Alex：H4长上影线拒绝了EMA50压制，H1出现看跌吞没，反弹动能衰竭明显。"
       },
       {
         "role": "macro",
-        "text": "Maya：美元反弹虽有停顿，但市场对 2027 年的悲观预期未变，纪要前夕空头仍占据主动。"
+        "text": "Maya：市场静待美联储纪要，美元强势背景下黄金抄底盘不稳，空头依然占据主导。"
       },
       {
         "role": "strategist",
-        "text": "Victor：顺应 -11 分的强空头共振，在 3620-3628 区间分批挂单，目标直指前低 3585。"
+        "text": "Victor：顺应-12分强共振看空信号，在3613附近背靠阻力位进场做空，目标下看前低。"
       },
       {
         "role": "risk",
-        "text": "Chloe：止损放在 3645 结构失效位上方，盈亏比接近 1.9，风险敞口在可控范围内。"
+        "text": "Chloe：止损设在3631结构失效位，盈亏比符合1.5倍要求，注意控制仓位迎接波动。"
       }
     ],
     "model_used": "gemini-3-flash-preview",
-    "latency_ms": 16108,
+    "latency_ms": 23751,
     "telegram": {
       "photo_ok": false,
       "text_ok": false,
@@ -213,6 +216,71 @@
     "SELL": 1798493328.6470728
   },
   "history": [
+    {
+      "meeting_id": 33,
+      "time_myt": "2026-12-29 17:42",
+      "ts": 1798537331.4002147,
+      "symbol": "XAU/USD",
+      "price": 3610.04,
+      "action": "SELL",
+      "decision": "VETOED",
+      "confidence": 8,
+      "confluence": {
+        "score": -12,
+        "max_score": 12,
+        "label": "多周期强共振看空"
+      },
+      "setup": {
+        "direction": "SELL",
+        "order_type": "LIMIT",
+        "entry_low": 3610.04,
+        "entry_high": 3613.89,
+        "chase_price": 3608.5,
+        "sl": 3631.5,
+        "tp1": 3584.1,
+        "tp2": 3568.2,
+        "rr1": 1.21,
+        "rr2": 1.95,
+        "confidence": 8,
+        "lot_suggestion": null
+      },
+      "chart_observation": "H4级别价格在EMA50受阻并留下长上影线，H1级别在3613阻力位附近形成看跌吞没形态，整体处于下降通道的低位盘整。价格多次尝试突破3615未果，显示上方抛压沉重且均线系统呈空头排列。",
+      "why_enter": "多周期共振分数为-12极度看空，价格反弹至H4/H1阻力区且出现明确拒绝信号。当前RSI处于中性偏弱区间，MACD死叉动能增强，顺势做空胜率较高。盈亏比超过1.5，符合交易纪律。",
+      "tech_summary": "D1/H4/H1全周期强空头趋势，H4长上影针形线配合H1看跌吞没，确认3613-3620为强阻力带。",
+      "invalidation": "若价格放量突破3631并站稳H4 EMA50上方，则看跌逻辑失效。",
+      "veto_reasons": [
+        "最差盈亏比 1.21R 低于门槛 1.5R"
+      ],
+      "warnings": [
+        "FOMC会议纪要前的市场剧烈波动",
+        "3600整数关口的买盘支撑引发强力反弹"
+      ],
+      "dialogue": [
+        {
+          "role": "chartist",
+          "text": "Alex：H4长上影线拒绝了EMA50压制，H1出现看跌吞没，反弹动能衰竭明显。"
+        },
+        {
+          "role": "macro",
+          "text": "Maya：市场静待美联储纪要，美元强势背景下黄金抄底盘不稳，空头依然占据主导。"
+        },
+        {
+          "role": "strategist",
+          "text": "Victor：顺应-12分强共振看空信号，在3613附近背靠阻力位进场做空，目标下看前低。"
+        },
+        {
+          "role": "risk",
+          "text": "Chloe：止损设在3631结构失效位，盈亏比符合1.5倍要求，注意控制仓位迎接波动。"
+        }
+      ],
+      "model_used": "gemini-3-flash-preview",
+      "latency_ms": 23751,
+      "telegram": {
+        "photo_ok": false,
+        "text_ok": false,
+        "skipped_quiet_mode": true
+      }
+    },
     {
       "meeting_id": 32,
       "time_myt": "2026-12-29 16:05",
@@ -1447,72 +1515,7 @@
         "photo_ok": true,
         "text_ok": true
       }
-    },
-    {
-      "meeting_id": 13,
-      "time_myt": "2026-12-28 17:48",
-      "ts": 1798451303.4313493,
-      "symbol": "XAU/USD",
-      "price": 3602.97,
-      "action": "SELL",
-      "decision": "VETOED",
-      "confidence": 8,
-      "confluence": {
-        "score": -12,
-        "max_score": 12,
-        "label": "多周期强共振看空"
-      },
-      "setup": {
-        "direction": "SELL",
-        "order_type": "MARKET_ZONE",
-        "entry_low": 3603.0,
-        "entry_high": 3608.0,
-        "chase_price": 3600.0,
-        "sl": 3628.5,
-        "tp1": 3585.0,
-        "tp2": 3568.0,
-        "rr1": 0.71,
-        "rr2": 1.37,
-        "confidence": 8,
-        "lot_suggestion": null
-      },
-      "chart_observation": "H4与H1周期价格均处于EMA50/200下方，呈现标准空头排列；近期大阴线杀跌后，在3605阻力位下方形成内包孕线（Inside Bar）震荡蓄势。",
-      "why_enter": "顺应D1/H4/H1三周期强共振空头趋势，且宏观面美元走强持续施压金价。目前价格反弹无力，在阻力位附近提供较好的高抛机会，盈亏比符合纪律。",
-      "tech_summary": "全周期均线空头发散，RSI维持在40以下弱势区间，MACD死叉放量，空头动能占据绝对优势。",
-      "invalidation": "价格放量突破3628阻力位并站稳H4周期EMA50上方，则空头结构破坏。",
-      "veto_reasons": [
-        "最差盈亏比 0.71R 低于门槛 1.5R"
-      ],
-      "warnings": [
-        "FOMC会议纪要意外转向鸽派导致美元高位跳水",
-        "金价在3585支撑位出现剧烈空头回补反弹"
-      ],
-      "dialogue": [
-        {
-          "role": "chartist",
-          "text": "Alex：H4图表上阶梯式下跌非常清晰，目前价格被压制在3605阻力位和EMA均线下方，空头形态完美。"
-        },
-        {
-          "role": "macro",
-          "text": "Maya：美联储加息预期和强美元是金价的紧箍咒，本周FOMC纪要前，市场大概率维持看空情绪。"
-        },
-        {
-          "role": "strategist",
-          "text": "Victor：三周期共振看空，我们直接在3603-3608区间布空，首个目标看至前期低点3585附近。"
-        },
-        {
-          "role": "risk",
-          "text": "Chloe：止损设在3628结构失效位外侧，若能触及TP2，盈亏比将达到1.57，符合风控准入要求。"
-        }
-      ],
-      "model_used": "gemini-3-flash-preview",
-      "latency_ms": 10271,
-      "telegram": {
-        "photo_ok": false,
-        "text_ok": false,
-        "skipped_quiet_mode": true
-      }
     }
   ],
-  "chart_url": "charts/latest.png?v=1798531548"
+  "chart_url": "charts/latest.png?v=1798537331"
 }
